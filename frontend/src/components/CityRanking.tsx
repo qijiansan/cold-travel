@@ -1,20 +1,21 @@
 import React from 'react';
-import { cityData, heatLevelColors, heatLevelLabels } from '../data/cityData';
+import { CityData, heatLevelColors, heatLevelLabels } from '../data/cityData';
 
 interface CityRankingProps {
+  cities: CityData[];
   onCitySelect?: (cityId: string) => void;
   type?: 'hot' | 'cold';
+  showAll?: boolean;
+  onToggleShowAll?: () => void;
 }
 
-const CityRanking: React.FC<CityRankingProps> = ({ onCitySelect, type = 'hot' }) => {
-  const sortedCities = [...cityData].sort((a, b) => {
-    if (type === 'hot') {
-      return b.heatLevel - a.heatLevel;
-    } else {
-      return a.heatLevel - b.heatLevel;
-    }
-  }).slice(0, 10);
-
+const CityRanking: React.FC<CityRankingProps> = ({ 
+  cities, 
+  onCitySelect, 
+  type = 'hot',
+  showAll = false,
+  onToggleShowAll
+}) => {
   const title = type === 'hot' ? '🔥 大众热门对比' : '💎 冷门秘境推荐';
   const subtitle = type === 'hot' 
     ? '避开这些人流密集地' 
@@ -22,6 +23,20 @@ const CityRanking: React.FC<CityRankingProps> = ({ onCitySelect, type = 'hot' })
   const gradient = type === 'hot' 
     ? 'from-orange-500 to-red-500' 
     : 'from-emerald-500 to-teal-500';
+
+  if (cities.length === 0) {
+    return (
+      <div className="bg-white rounded-2xl shadow-lg p-6">
+        <div className={`inline-block px-4 py-2 rounded-lg bg-gradient-to-r ${gradient} text-white font-bold mb-4`}>
+          {title}
+        </div>
+        <p className="text-stone-500 text-sm mb-6">{subtitle}</p>
+        <div className="text-center py-8 text-stone-400">
+          <p>暂无符合条件的城市</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white rounded-2xl shadow-lg p-6">
@@ -31,11 +46,11 @@ const CityRanking: React.FC<CityRankingProps> = ({ onCitySelect, type = 'hot' })
       <p className="text-stone-500 text-sm mb-6">{subtitle}</p>
 
       <div className="space-y-3">
-        {sortedCities.map((city, index) => (
+        {cities.map((city, index) => (
           <div
             key={city.id}
             onClick={() => onCitySelect?.(city.id)}
-            className="flex items-center gap-4 p-3 rounded-xl hover:bg-stone-50 cursor-pointer transition-all duration-200 group"
+            className="flex items-center gap-4 p-3 rounded-xl hover:bg-stone-50 cursor-pointer transition-all duration-200 group border border-transparent hover:border-emerald-100"
           >
             {/* 排名 */}
             <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
@@ -55,6 +70,15 @@ const CityRanking: React.FC<CityRankingProps> = ({ onCitySelect, type = 'hot' })
                 <span className="text-xs text-stone-400">{city.province}</span>
               </div>
               <p className="text-xs text-stone-500 truncate">{city.description}</p>
+              {/* 最佳季节和预估花费 */}
+              <div className="flex gap-2 mt-1 text-xs text-stone-400">
+                {city.bestSeason && (
+                  <span>最佳: {city.bestSeason}</span>
+                )}
+                {city.avgCost && (
+                  <span>¥{city.avgCost}/人</span>
+                )}
+              </div>
             </div>
 
             {/* 热度标签 */}
@@ -68,8 +92,11 @@ const CityRanking: React.FC<CityRankingProps> = ({ onCitySelect, type = 'hot' })
         ))}
       </div>
 
-      <button className="w-full mt-4 py-3 text-center text-emerald-600 font-medium hover:bg-emerald-50 rounded-xl transition-colors">
-        查看全部 →
+      <button 
+        onClick={onToggleShowAll}
+        className="w-full mt-4 py-3 text-center text-emerald-600 font-medium hover:bg-emerald-50 rounded-xl transition-colors"
+      >
+        {showAll ? '收起列表' : `查看全部 (${cities.length})`}
       </button>
     </div>
   );

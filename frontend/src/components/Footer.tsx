@@ -1,6 +1,18 @@
 import React from 'react';
 
-const Footer: React.FC = () => {
+interface FooterProps {
+  onNavigate?: (page: string) => void;
+}
+
+const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const handleNavClick = (page: string) => {
+    if (page === 'map' || page === 'home') {
+      onNavigate?.(page);
+    } else {
+      alert('功能即将上线！');
+    }
+  };
+
   return (
     <footer className="bg-gradient-to-r from-stone-900 to-stone-800 text-white mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -26,10 +38,30 @@ const Footer: React.FC = () => {
           <div>
             <h4 className="font-bold mb-4 text-emerald-400">探索</h4>
             <ul className="space-y-2 text-sm text-stone-300">
-              <li className="hover:text-emerald-400 cursor-pointer transition-colors">中国地图</li>
-              <li className="hover:text-emerald-400 cursor-pointer transition-colors">冷门秘境</li>
-              <li className="hover:text-emerald-400 cursor-pointer transition-colors">热门目的地</li>
-              <li className="hover:text-emerald-400 cursor-pointer transition-colors">旅行主题</li>
+              <li 
+                className="hover:text-emerald-400 cursor-pointer transition-colors"
+                onClick={() => handleNavClick('map')}
+              >
+                中国地图
+              </li>
+              <li 
+                className="hover:text-emerald-400 cursor-pointer transition-colors"
+                onClick={() => handleNavClick('cold')}
+              >
+                冷门秘境
+              </li>
+              <li 
+                className="hover:text-emerald-400 cursor-pointer transition-colors"
+                onClick={() => handleNavClick('hot')}
+              >
+                热门目的地
+              </li>
+              <li 
+                className="hover:text-emerald-400 cursor-pointer transition-colors"
+                onClick={() => handleNavClick('theme')}
+              >
+                旅行主题
+              </li>
             </ul>
           </div>
 
@@ -37,10 +69,30 @@ const Footer: React.FC = () => {
           <div>
             <h4 className="font-bold mb-4 text-emerald-400">关于</h4>
             <ul className="space-y-2 text-sm text-stone-300">
-              <li className="hover:text-emerald-400 cursor-pointer transition-colors">关于我们</li>
-              <li className="hover:text-emerald-400 cursor-pointer transition-colors">联系方式</li>
-              <li className="hover:text-emerald-400 cursor-pointer transition-colors">使用条款</li>
-              <li className="hover:text-emerald-400 cursor-pointer transition-colors">隐私政策</li>
+              <li 
+                className="hover:text-emerald-400 cursor-pointer transition-colors"
+                onClick={() => alert('关于我们页面即将上线！')}
+              >
+                关于我们
+              </li>
+              <li 
+                className="hover:text-emerald-400 cursor-pointer transition-colors"
+                onClick={() => alert('联系方式页面即将上线！')}
+              >
+                联系方式
+              </li>
+              <li 
+                className="hover:text-emerald-400 cursor-pointer transition-colors"
+                onClick={() => alert('使用条款页面即将上线！')}
+              >
+                使用条款
+              </li>
+              <li 
+                className="hover:text-emerald-400 cursor-pointer transition-colors"
+                onClick={() => alert('隐私政策页面即将上线！')}
+              >
+                隐私政策
+              </li>
             </ul>
           </div>
         </div>

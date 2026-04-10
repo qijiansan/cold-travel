@@ -2,15 +2,25 @@ import React, { useState } from 'react';
 
 interface HeroProps {
   onSearch?: (keyword: string) => void;
+  onTagClick?: (tag: string) => void;
+  selectedTag?: string;
 }
 
-const Hero: React.FC<HeroProps> = ({ onSearch }) => {
+const Hero: React.FC<HeroProps> = ({ onSearch, onTagClick, selectedTag }) => {
   const [searchKeyword, setSearchKeyword] = useState('');
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     onSearch?.(searchKeyword);
   };
+
+  const tags = [
+    { id: '西藏秘境', emoji: '🏔️', label: '西藏秘境' },
+    { id: '云南小众', emoji: '🌿', label: '云南小众' },
+    { id: '新疆古城', emoji: '🏜️', label: '新疆古城' },
+    { id: '贵州山水', emoji: '🏞️', label: '贵州山水' },
+    { id: '古镇古村', emoji: '🏯', label: '古镇古村' },
+  ];
 
   return (
     <section className="hero-gradient relative overflow-hidden">
@@ -66,21 +76,19 @@ const Hero: React.FC<HeroProps> = ({ onSearch }) => {
 
           {/* 热门标签 */}
           <div className="flex flex-wrap justify-center gap-3">
-            <span className="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm font-medium hover:bg-white/20 cursor-pointer transition-all duration-200">
-              🏔️ 西藏秘境
-            </span>
-            <span className="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm font-medium hover:bg-white/20 cursor-pointer transition-all duration-200">
-              🌿 云南小众
-            </span>
-            <span className="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm font-medium hover:bg-white/20 cursor-pointer transition-all duration-200">
-              🏜️ 新疆古城
-            </span>
-            <span className="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm font-medium hover:bg-white/20 cursor-pointer transition-all duration-200">
-              🏞️ 贵州山水
-            </span>
-            <span className="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm font-medium hover:bg-white/20 cursor-pointer transition-all duration-200">
-              🏯 古镇古村
-            </span>
+            {tags.map(tag => (
+              <button
+                key={tag.id}
+                onClick={() => onTagClick?.(tag.id)}
+                className={`px-4 py-2 backdrop-blur-sm rounded-full text-white text-sm font-medium transition-all duration-200 ${
+                  selectedTag === tag.id
+                    ? 'bg-white/30 ring-2 ring-white scale-105'
+                    : 'bg-white/10 hover:bg-white/20'
+                }`}
+              >
+                {tag.emoji} {tag.label}
+              </button>
+            ))}
           </div>
         </div>
 
