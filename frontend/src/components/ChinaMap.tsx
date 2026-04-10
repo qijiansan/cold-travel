@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { heatLevelColors, heatLevelLabels, CityData, cityData, ReasonData } from '../data/cityData';
+import { heatLevelColors, heatLevelLabels, CityData, cityData } from '../data/cityData';
 import * as echarts from 'echarts';
 
 interface ChinaMapProps {
@@ -153,7 +153,7 @@ const ChinaMap: React.FC<ChinaMapProps> = ({
       </div>
 
       {/* ECharts 地图 */}
-      <div ref={chartRef} style={{ width: '100%', height: '500px', borderRadius: '12px' }} />
+      <div ref={chartRef} className="china-map-container" style={{ width: '100%', height: '500px', borderRadius: '12px' }} />
 
       {/* 图例 */}
       <div className="flex flex-wrap gap-4 mt-4 justify-center">

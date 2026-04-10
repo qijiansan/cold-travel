@@ -166,6 +166,98 @@ body {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
+@keyframes slide-down {
+  0% { opacity: 0; transform: translateY(-10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-down {
+  animation: slide-down 0.2s ease-out;
+}
+
+/* ========== 移动端优化 ========== */
+
+/* 移动端地图高度自适应 */
+@media (max-width: 768px) {
+  .china-map-container {
+    height: 350px !important;
+  }
+  
+  /* 移动端 Hero 区域精简 */
+  .hero-section {
+    padding-top: 3rem !important;
+    padding-bottom: 2rem !important;
+  }
+  
+  /* 移动端标题大小 */
+  .hero-title {
+    font-size: 2rem !important;
+    line-height: 1.2 !important;
+  }
+  
+  /* 移动端搜索框简化 */
+  .hero-search-input {
+    padding: 0.75rem 1rem !important;
+    padding-left: 2.5rem !important;
+    font-size: 1rem !important;
+  }
+  
+  /* 移动端热门标签紧凑 */
+  .hero-tags {
+    gap: 0.5rem !important;
+  }
+  
+  .hero-tag-item {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.875rem !important;
+  }
+  
+  /* 移动端统计数据 */
+  .hero-stats {
+    gap: 1rem !important;
+  }
+  
+  .hero-stat-value {
+    font-size: 1.5rem !important;
+  }
+  
+  /* 移动端筛选面板紧凑 */
+  .filter-panel {
+    padding: 1rem !important;
+  }
+  
+  /* 移动端城市榜单卡片 */
+  .city-ranking-card {
+    padding: 0.75rem !important;
+  }
+}
+
+/* 触摸设备优化 */
+@media (hover: none) {
+  /* 移除 hover 效果，避免触摸设备双击 */
+  .card-adventure:hover {
+    transform: none;
+    box-shadow: var(--shadow-md);
+  }
+  
+  .btn-adventure:hover {
+    transform: none;
+  }
+  
+  /* 增大触摸目标 */
+  button, a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* 高分辨率屏幕 */
+@media (min-width: 1920px) {
+  .china-map-container {
+    height: 600px !important;
+  }
+}
+
 /* 滚动条美化 */
 ::-webkit-scrollbar {
   width: 8px;
