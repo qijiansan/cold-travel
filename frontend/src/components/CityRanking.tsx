@@ -15,8 +15,10 @@ const CityRanking: React.FC<CityRankingProps> = ({ onCitySelect, type = 'hot' })
     }
   }).slice(0, 10);
 
-  const title = type === 'hot' ? '🔥 热门目的地' : '💎 冷门秘境';
-  const subtitle = type === 'hot' ? '大众经典必去' : '探险者专属';
+  const title = type === 'hot' ? '🔥 大众热门对比' : '💎 冷门秘境推荐';
+  const subtitle = type === 'hot' 
+    ? '避开这些人流密集地' 
+    : '真正值得探索的小众目的地';
   const gradient = type === 'hot' 
     ? 'from-orange-500 to-red-500' 
     : 'from-emerald-500 to-teal-500';
