@@ -1,81 +1,47 @@
 import React from 'react';
-import { cityData } from '../data/cityData';
 
 interface DepartureSelectorProps {
-  selectedDeparture?: string;
-  onSelectDeparture?: (cityId: string) => void;
+  selectedDeparture: string;
+  onSelectDeparture: (city: string) => void;
 }
+
+const majorCities = [
+  '北京', '上海', '广州', '深圳', '成都', '重庆',
+  '杭州', '南京', '武汉', '西安', '苏州', '青岛',
+];
 
 const DepartureSelector: React.FC<DepartureSelectorProps> = ({
   selectedDeparture,
   onSelectDeparture,
 }) => {
-  const provinces = Array.from(new Set(cityData.map(city => city.province))).sort();
-
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">
-        🛫 出发地选择
+    <div className="bg-white rounded-2xl shadow-lg p-6">
+      <h3 className="text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
+        <span>🛫</span>
+        出发地
       </h3>
       
-      <div className="space-y-4">
-        {/* Province Selector */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            选择省份
-          </label>
-          <select
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            defaultValue=""
-          >
-            <option value="" disabled>请选择省份</option>
-            {provinces.map(province => (
-              <option key={province} value={province}>{province}</option>
-            ))}
-          </select>
-        </div>
+      <select
+        value={selectedDeparture}
+        onChange={(e) => onSelectDeparture(e.target.value)}
+        className="w-full px-4 py-3 rounded-lg border border-stone-200 bg-white text-stone-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 cursor-pointer"
+      >
+        <option value="">选择出发城市</option>
+        {majorCities.map(city => (
+          <option key={city} value={city}>{city}</option>
+        ))}
+      </select>
 
-        {/* City Selector */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            选择城市
-          </label>
-          <select
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            value={selectedDeparture || ''}
-            onChange={(e) => onSelectDeparture?.(e.target.value)}
-          >
-            <option value="" disabled>请选择城市</option>
-            {cityData.map(city => (
-              <option key={city.id} value={city.id}>
-                {city.name} - {city.province}
-              </option>
-            ))}
-          </select>
+      {selectedDeparture && (
+        <div className="mt-4 p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg">
+          <p className="text-sm text-stone-600">
+            从 <span className="font-bold text-emerald-600">{selectedDeparture}</span> 出发
+          </p>
+          <p className="text-xs text-stone-500 mt-1">
+            探索适合你的冷门目的地
+          </p>
         </div>
-
-        {/* Quick Select */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            热门出发地
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {cityData.filter(city => city.heatLevel >= 4).slice(0, 8).map(city => (
-              <button
-                key={city.id}
-                onClick={() => onSelectDeparture?.(city.id)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                  selectedDeparture === city.id
-                    ? 'bg-green-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                {city.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 };

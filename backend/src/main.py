@@ -15,13 +15,13 @@ from models import City, HeatmapResponse, SearchResponse
 async def lifespan(app: FastAPI):
     """应用生命周期管理"""
     # 启动时执行
-    print("🚀 冷门旅行平台 API 启动中...")
-    print("📍 服务地址：http://localhost:8000")
-    print("📚 Swagger 文档：http://localhost:8000/docs")
-    print("🔧 ReDoc 文档：http://localhost:8000/redoc")
+    print("[STARTUP] 冷门旅行平台 API 启动中...")
+    print("[INFO] 服务地址：http://localhost:8000")
+    print("[INFO] Swagger 文档：http://localhost:8000/docs")
+    print("[INFO] ReDoc 文档：http://localhost:8000/redoc")
     yield
     # 关闭时执行
-    print("👋 服务正在关闭...")
+    print("[SHUTDOWN] 服务正在关闭...")
 
 
 # 创建 FastAPI 应用

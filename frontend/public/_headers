@@ -1,0 +1,9 @@
+# Set correct MIME types for assets
+/assets/*.js:
+  Content-Type: application/javascript
+/assets/*.css:
+  Content-Type: text/css
+/assets/*.json:
+  Content-Type: application/json
+/assets/*.svg:
+  Content-Type: image/svg+xml

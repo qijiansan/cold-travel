@@ -2,15 +2,216 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
+/* ========== 冷门旅行 - 探险主题设计系统 ========== */
+
+:root {
+  /* 主色调 - 自然探险 */
+  --color-primary: #059669;
+  --color-primary-light: #10b981;
+  --color-primary-dark: #047857;
+  
+  /* 辅助色 */
+  --color-accent: #f59e0b;
+  --color-accent-light: #fbbf24;
+  
+  /* 中性色 */
+  --color-bg: #fafaf9;
+  --color-bg-secondary: #f5f5f4;
+  --color-text: #1c1917;
+  --color-text-light: #78716c;
+  --color-border: #e7e5e4;
+  
+  /* 热度色 */
+  --heat-1: #059669;
+  --heat-2: #10b981;
+  --heat-3: #f59e0b;
+  --heat-4: #f97316;
+  --heat-5: #ef4444;
+  
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  
+  /* 圆角 */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+}
+
+/* 全局样式 */
+* {
+  box-sizing: border-box;
   margin: 0;
+  padding: 0;
+}
+
+body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
 }
 
-* {
-  box-sizing: border-box;
+/* ========== 自定义组件样式 ========== */
+
+/* 探险主题按钮 */
+.btn-adventure {
+  @apply px-6 py-3 rounded-lg font-medium transition-all duration-300 transform hover:scale-105;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: white;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-adventure:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-adventure-secondary {
+  @apply px-6 py-3 rounded-lg font-medium transition-all duration-300;
+  background: white;
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+}
+
+.btn-adventure-secondary:hover {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* 热度标签 */
+.heat-badge {
+  @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+}
+
+.heat-badge-1 {
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--heat-1);
+}
+
+.heat-badge-2 {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--heat-2);
+}
+
+.heat-badge-3 {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--heat-3);
+}
+
+.heat-badge-4 {
+  background: rgba(249, 115, 22, 0.1);
+  color: var(--heat-4);
+}
+
+.heat-badge-5 {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--heat-5);
+}
+
+/* 卡片样式 */
+.card-adventure {
+  @apply bg-white rounded-xl overflow-hidden transition-all duration-300;
+  box-shadow: var(--shadow-md);
+}
+
+.card-adventure:hover {
+  box-shadow: var(--shadow-xl);
+  transform: translateY(-4px);
+}
+
+/* 地图容器 */
+.map-container {
+  @apply relative rounded-2xl overflow-hidden;
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+  border: 1px solid var(--color-border);
+}
+
+/* 英雄区域渐变 */
+.hero-gradient {
+  background: linear-gradient(135deg, #059669 0%, #0d9488 50%, #0e7490 100%);
+}
+
+/* 玻璃态效果 */
+.glass {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* 动画 */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(5, 150, 105, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(5, 150, 105, 0.6); }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-primary-light);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+/* 热度色工具类 */
+.heat-1 { color: var(--heat-1); }
+.heat-2 { color: var(--heat-2); }
+.heat-3 { color: var(--heat-3); }
+.heat-4 { color: var(--heat-4); }
+.heat-5 { color: var(--heat-5); }
+
+.bg-heat-1 { background-color: var(--heat-1); }
+.bg-heat-2 { background-color: var(--heat-2); }
+.bg-heat-3 { background-color: var(--heat-3); }
+.bg-heat-4 { background-color: var(--heat-4); }
+.bg-heat-5 { background-color: var(--heat-5); }
+
+/* 渐变背景 */
+.gradient-adventure {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.gradient-nature {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.gradient-sunset {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.gradient-ocean {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
 }
