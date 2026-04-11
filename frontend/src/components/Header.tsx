@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useAuthStore } from '../stores/authStore';
 
 interface HeaderProps {
   onNavigate?: (page: string) => void;
@@ -6,21 +7,36 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, isAuthenticated, logout } = useAuthStore();
 
   const navItems = [
     { id: 'home', label: '首页', icon: '🏠' },
     { id: 'map', label: '地图探索', icon: '🗺️' },
     { id: 'search', label: '搜索目的地', icon: '🔍' },
-    { id: 'itinerary', label: '行程规划', icon: '📋' },
+    { id: 'itinerary-list', label: '我的行程', icon: '📋' },
     { id: 'favorites', label: '我的收藏', icon: '❤️' },
   ];
+
+  const navigate = (page: string) => {
+    if (onNavigate) {
+      onNavigate(page);
+    } else {
+      window.location.hash = page;
+    }
+    setMobileMenuOpen(false);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    setMobileMenuOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-50 glass shadow-sm safe-bottom" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
-          <div className="flex items-center gap-2 sm:gap-3 cursor-pointer" onClick={() => onNavigate?.('home')}>
+          <div className="flex items-center gap-2 sm:gap-3 cursor-pointer" onClick={() => navigate('home')}>
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-lg sm:text-xl font-bold shadow-lg flex-shrink-0">
               🗺️
             </div>
@@ -37,7 +53,7 @@ const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
             {navItems.map(item => (
               <button
                 key={item.id}
-                onClick={() => onNavigate?.(item.id)}
+                onClick={() => navigate(item.id)}
                 className="px-3 sm:px-4 py-2 rounded-lg text-stone-600 hover:text-emerald-600 hover:bg-emerald-50 transition-all duration-200 font-medium text-sm sm:text-base touch-target"
               >
                 {item.label}
@@ -47,17 +63,37 @@ const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
 
           {/* User Actions */}
           <div className="flex items-center gap-1 sm:gap-2">
-            <button className="hidden sm:block p-2 rounded-lg text-stone-600 hover:text-emerald-600 hover:bg-emerald-50 transition-all duration-200 touch-target">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </button>
-            <button
-              onClick={() => onNavigate?.('login')}
-              className="hidden sm:block px-3 sm:px-4 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-medium hover:shadow-lg transition-all duration-300 text-sm sm:text-base touch-target"
-            >
-              登录
-            </button>
+            {isAuthenticated && user ? (
+              /* Logged in - show user info */
+              <div className="hidden sm:flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-medium text-sm">
+                  {user.username?.[0]?.toUpperCase() || 'U'}
+                </div>
+                <span className="text-sm font-medium text-stone-700">{user.username}</span>
+                <button
+                  onClick={handleLogout}
+                  className="px-3 py-1.5 text-sm text-stone-500 hover:text-red-500 transition-colors"
+                >
+                  退出
+                </button>
+              </div>
+            ) : (
+              /* Not logged in - show login/register */
+              <div className="hidden sm:flex items-center gap-2">
+                <button
+                  onClick={() => navigate('register')}
+                  className="px-3 py-2 rounded-lg text-stone-600 hover:text-emerald-600 hover:bg-emerald-50 transition-all duration-200 font-medium text-sm border border-stone-200"
+                >
+                  注册
+                </button>
+                <button
+                  onClick={() => navigate('login')}
+                  className="px-4 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-medium hover:shadow-lg transition-all duration-300 text-sm"
+                >
+                  登录
+                </button>
+              </div>
+            )}
 
             {/* Mobile Menu Toggle */}
             <button
@@ -82,35 +118,56 @@ const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-stone-200 shadow-lg" style={{ animation: 'slide-down 0.2s ease-out' }}>
+        <div className="md:hidden bg-white border-t border-stone-200 shadow-lg">
           <nav className="max-w-7xl mx-auto px-4 py-3 space-y-1 safe-bottom">
             {navItems.map((item, index) => (
               <button
                 key={item.id}
-                onClick={() => {
-                  onNavigate?.(item.id);
-                  setMobileMenuOpen(false);
-                }}
+                onClick={() => navigate(item.id)}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-stone-600 hover:text-emerald-600 hover:bg-emerald-50 transition-all duration-200 font-medium text-base"
-                style={{
-                  animation: `slideRight 0.2s ease-out both`,
-                  animationDelay: `${index * 50}ms`,
-                }}
+                style={{ animation: `slideRight 0.2s ease-out both`, animationDelay: `${index * 50}ms` }}
               >
                 <span className="text-xl">{item.icon}</span>
                 {item.label}
               </button>
             ))}
+
             <hr className="border-stone-200 my-2" />
-            <button
-              onClick={() => {
-                onNavigate?.('login');
-                setMobileMenuOpen(false);
-              }}
-              className="w-full px-4 py-3 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-medium hover:shadow-lg transition-all duration-300 text-center text-base touch-target"
-            >
-              登录
-            </button>
+
+            {isAuthenticated && user ? (
+              <>
+                <div className="flex items-center gap-3 px-4 py-3">
+                  <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-medium text-lg">
+                    {user.username?.[0]?.toUpperCase() || 'U'}
+                  </div>
+                  <div>
+                    <p className="font-medium text-stone-800">{user.username}</p>
+                    <p className="text-xs text-stone-500">{user.email}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="w-full px-4 py-3 rounded-lg text-red-500 hover:bg-red-50 transition-all duration-200 font-medium text-center"
+                >
+                  退出登录
+                </button>
+              </>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => navigate('register')}
+                  className="px-4 py-3 rounded-lg text-stone-600 hover:bg-stone-50 transition-all duration-200 font-medium border border-stone-200"
+                >
+                  注册
+                </button>
+                <button
+                  onClick={() => navigate('login')}
+                  className="px-4 py-3 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-medium hover:shadow-lg transition-all duration-300"
+                >
+                  登录
+                </button>
+              </div>
+            )}
           </nav>
         </div>
       )}

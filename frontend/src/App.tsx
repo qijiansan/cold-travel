@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
-import DepartureSelector from './components/DepartureSelector';
 import HolidaySelector from './components/HolidaySelector';
 import ChinaMap from './components/ChinaMap';
 import CityRanking from './components/CityRanking';
@@ -10,6 +9,10 @@ import Footer from './components/Footer';
 import CityDetailModal from './components/CityDetailModal';
 import ItineraryPage from './pages/ItineraryPage';
 import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import FavoritesPage from './pages/FavoritesPage';
+import ItineraryEditorPage from './pages/ItineraryEditorPage';
+import ItineraryListPage from './pages/ItineraryListPage';
 import { SkeletonFilter, SkeletonMap, SkeletonGrid } from './components/Skeleton';
 import { CityData, cityData } from './data/cityData';
 
@@ -56,13 +59,57 @@ function App() {
     }, 150);
   }, []);
 
-  // 如果是登录页面，单独渲染
+  // 如果是登录或注册页面，单独渲染
   if (currentPage === 'login') {
     return (
       <div className={`${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
         <LoginPage
           onNavigate={(page) => navigateTo(page)}
-          onLoginSuccess={() => {}}
+          onLoginSuccess={() => navigateTo('home')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'register') {
+    return (
+      <div className={`${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
+        <RegisterPage
+          onNavigate={(page) => navigateTo(page)}
+          onRegisterSuccess={() => navigateTo('home')}
+        />
+      </div>
+    );
+  }
+
+  // 如果是收藏页面，单独渲染
+  if (currentPage === 'favorites') {
+    return (
+      <div className={`${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
+        <FavoritesPage
+          onNavigate={(page) => navigateTo(page)}
+        />
+      </div>
+    );
+  }
+
+  // 如果是行程列表页面，单独渲染
+  if (currentPage === 'itinerary-list') {
+    return (
+      <div className={`${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
+        <ItineraryListPage
+          onNavigate={(page) => navigateTo(page)}
+        />
+      </div>
+    );
+  }
+
+  // 如果是行程创建页面，单独渲染
+  if (currentPage === 'itinerary-create') {
+    return (
+      <div className={`${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
+        <ItineraryEditorPage
+          onNavigate={(page) => navigateTo(page)}
         />
       </div>
     );
@@ -95,7 +142,6 @@ function App() {
   const { user, loading: authLoading } = useAuthStore();
 
   // --- UI 状态 ---
-  const [selectedDeparture, setSelectedDeparture] = useState<string>('');
   const [selectedHoliday, setSelectedHoliday] = useState<string>('');
   const [selectedHeatLevels, setSelectedHeatLevels] = useState<number[]>([1, 2, 3, 4, 5]);
   const [sortBy, setSortBy] = useState<string>('heat-desc');
@@ -126,10 +172,24 @@ function App() {
     return cityData; // 回退到本地数据
   }, [apiCities]);
 
-  const isLoading = citiesLoading && apiCities.length === 0;
+  const [loadTimeout, setLoadTimeout] = useState(false);
+  
+  useEffect(() => {
+    const t = setTimeout(() => setLoadTimeout(true), 5000);
+    return () => clearTimeout(t);
+  }, []);
+
+  const isLoading = !loadTimeout && citiesLoading && apiCities.length === 0;
 
   // --- 初始化：组件挂载时加载 API 数据 ---
   useEffect(() => {
+    // 超时保护：3秒后如果还在 loading，强制停止（API 不可用时回退本地数据）
+    const timeout = setTimeout(() => {
+      if (citiesLoading) {
+        useCityStore.getState().loadCities({ sortBy: 'heat-desc', limit: 100 }).catch(() => {});
+      }
+    }, 3000);
+
     // 加载城市列表（初始请求，无筛选）
     loadCities({ sortBy: 'heat-desc', limit: 100 }).catch(() => {
       // API 不可用时静默回退到本地数据
@@ -138,6 +198,8 @@ function App() {
     loadFavorites().catch(() => {});
     loadHeatmap().catch(() => {});
     loadRankings('desc', 20).catch(() => {});
+
+    return () => clearTimeout(timeout);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // --- 辅助函数 ---
@@ -374,7 +436,7 @@ function App() {
         )}
 
         {/* Filters Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
           {isLoading ? (
             <>
               <SkeletonFilter />
@@ -383,10 +445,6 @@ function App() {
             </>
           ) : (
             <>
-              <DepartureSelector
-                selectedDeparture={selectedDeparture}
-                onSelectDeparture={setSelectedDeparture}
-              />
               <HolidaySelector
                 selectedHoliday={selectedHoliday}
                 onSelectHoliday={setSelectedHoliday}

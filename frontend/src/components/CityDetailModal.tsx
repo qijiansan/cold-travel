@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { CityData, heatLevelColors, heatLevelLabels } from '../data/cityData';
 import Modal from './Modal';
+import { useFavoriteStore } from '../store/favoriteStore';
+import { useCityStore } from '../store/cityStore';
+import { checkFavorite } from '../api/favorite';
 
 interface CityDetailModalProps {
   city: CityData | null;
@@ -8,10 +11,73 @@ interface CityDetailModalProps {
 }
 
 const CityDetailModal: React.FC<CityDetailModalProps> = ({ city, onClose }) => {
+  const { addFavorite, removeFavorite, isFavorited, loadFavorites } = useFavoriteStore();
+  const { loadCity } = useCityStore();
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [checkingFavorite, setCheckingFavorite] = useState(false);
+  const [actionLoading, setActionLoading] = useState(false);
+
+  useEffect(() => {
+    if (city) {
+      // 检查收藏状态
+      const checkStatus = async () => {
+        setCheckingFavorite(true);
+        try {
+          // 先从 store 检查
+          const stored = isFavorited(city.id);
+          if (stored) {
+            setIsFavorite(true);
+          } else {
+            // 如果 store 没有，调用 API 检查
+            try {
+              const favorited = await checkFavorite(city.id);
+              setIsFavorite(favorited);
+              // 如果已收藏但 store 没有，刷新收藏列表
+              if (favorited) {
+                loadFavorites().catch(() => {});
+              }
+            } catch {
+              setIsFavorite(false);
+            }
+          }
+        } finally {
+          setCheckingFavorite(false);
+        }
+      };
+      checkStatus();
+    }
+  }, [city?.id]);
+
   if (!city) return null;
 
   const heatColor = heatLevelColors[city.heatLevel as 1 | 2 | 3 | 4 | 5];
   const heatLabel = heatLevelLabels[city.heatLevel as 1 | 2 | 3 | 4 | 5];
+
+  const handleToggleFavorite = async () => {
+    if (actionLoading) return;
+    
+    setActionLoading(true);
+    try {
+      if (isFavorite) {
+        // 需要先找到收藏 ID
+        const favorites = useFavoriteStore.getState().favorites;
+        const fav = favorites.find(f => f.cityId === city.id);
+        if (fav) {
+          await removeFavorite(fav.id);
+        }
+        setIsFavorite(false);
+      } else {
+        await addFavorite(city.id);
+        setIsFavorite(true);
+      }
+      // 重新加载城市详情以更新状态
+      loadCity(city.id).catch(() => {});
+    } catch (err) {
+      console.error('收藏操作失败:', err);
+    } finally {
+      setActionLoading(false);
+    }
+  };
 
   return (
     <Modal isOpen={!!city} onClose={onClose} size="md">
@@ -152,8 +218,13 @@ const CityDetailModal: React.FC<CityDetailModalProps> = ({ city, onClose }) => {
         {/* 操作按钮 */}
         <div className="flex gap-3 safe-bottom pb-2">
           <button 
-            className="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl font-medium hover:shadow-lg transition-all btn-ripple touch-target"
+            className={`flex-1 py-3 rounded-xl font-medium transition-all btn-ripple touch-target ${
+              isFavorite
+                ? 'bg-red-500 hover:bg-red-600 text-white'
+                : 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:shadow-lg'
+            }`}
             onClick={(e) => {
+              handleToggleFavorite();
               const rect = e.currentTarget.getBoundingClientRect();
               const ripple = document.createElement('span');
               ripple.className = 'ripple-circle';
@@ -164,11 +235,22 @@ const CityDetailModal: React.FC<CityDetailModalProps> = ({ city, onClose }) => {
               e.currentTarget.appendChild(ripple);
               setTimeout(() => ripple.remove(), 600);
             }}
+            disabled={checkingFavorite || actionLoading}
           >
-            ❤️ 收藏
+            {checkingFavorite || actionLoading ? (
+              <span className="animate-spin">⏳</span>
+            ) : isFavorite ? (
+              '❤️ 已收藏'
+            ) : (
+              '❤️ 收藏'
+            )}
           </button>
           <button 
             className="flex-1 py-3 border-2 border-emerald-500 text-emerald-600 rounded-xl font-medium hover:bg-emerald-50 transition-all touch-target"
+            onClick={() => {
+              // TODO: 打开行程创建页面
+              alert('行程规划功能开发中...');
+            }}
           >
             🗓️ 规划行程
           </button>
