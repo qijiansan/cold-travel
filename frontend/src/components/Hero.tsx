@@ -26,39 +26,39 @@ const Hero: React.FC<HeroProps> = ({ onSearch, onTagClick, selectedTag }) => {
     <section className="hero-gradient relative overflow-hidden">
       {/* 装饰性背景 */}
       <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-white rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }} />
+        <div className="absolute top-20 left-10 w-48 h-48 sm:w-72 sm:h-72 bg-white rounded-full blur-3xl animate-float" />
+        <div className="absolute bottom-20 right-10 w-64 h-64 sm:w-96 sm:h-96 bg-white rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }} />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 md:py-28">
         <div className="text-center">
           {/* 主标题 */}
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold text-white mb-4 sm:mb-6 leading-tight">
             探索中国
-            <span className="block mt-2 bg-gradient-to-r from-amber-200 to-yellow-100 bg-clip-text text-transparent">
+            <span className="block mt-1 sm:mt-2 bg-gradient-to-r from-amber-200 to-yellow-100 bg-clip-text text-transparent">
               冷门旅行秘境
             </span>
           </h1>
 
           {/* 副标题 */}
-          <p className="text-lg md:text-xl text-emerald-100 max-w-2xl mx-auto mb-10">
+          <p className="text-base sm:text-lg md:text-xl text-emerald-100 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed">
             避开人潮，发现真正的小众目的地。从西藏秘境到新疆古城，
             <br className="hidden md:block" />
             100+ 冷门城市等你来探索。
           </p>
 
           {/* 搜索框 */}
-          <form onSubmit={handleSearch} className="max-w-2xl mx-auto mb-12">
+          <form onSubmit={handleSearch} className="max-w-2xl mx-auto mb-8 sm:mb-12">
             <div className="relative flex items-center">
               <input
                 type="text"
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
                 placeholder="搜索目的地、省份、旅行主题..."
-                className="w-full px-6 py-4 pl-14 rounded-2xl text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-4 focus:ring-emerald-300 shadow-2xl text-lg"
+                className="w-full px-4 sm:px-6 py-3 sm:py-4 pl-12 sm:pl-14 pr-24 sm:pr-32 rounded-2xl text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-4 focus:ring-emerald-300 shadow-2xl text-sm sm:text-lg"
               />
               <svg
-                className="absolute left-5 w-6 h-6 text-stone-400"
+                className="absolute left-4 sm:left-5 w-5 h-5 sm:w-6 sm:h-6 text-stone-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -67,7 +67,7 @@ const Hero: React.FC<HeroProps> = ({ onSearch, onTagClick, selectedTag }) => {
               </svg>
               <button
                 type="submit"
-                className="absolute right-3 px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl font-medium hover:shadow-lg hover:scale-105 transition-all duration-300"
+                className="absolute right-2 sm:right-3 px-4 sm:px-6 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl font-medium hover:shadow-lg transition-all duration-300 text-sm sm:text-base touch-target"
               >
                 搜索
               </button>
@@ -75,12 +75,12 @@ const Hero: React.FC<HeroProps> = ({ onSearch, onTagClick, selectedTag }) => {
           </form>
 
           {/* 热门标签 */}
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
             {tags.map(tag => (
               <button
                 key={tag.id}
                 onClick={() => onTagClick?.(tag.id)}
-                className={`px-4 py-2 backdrop-blur-sm rounded-full text-white text-sm font-medium transition-all duration-200 ${
+                className={`px-3 sm:px-4 py-2 backdrop-blur-sm rounded-full text-white text-xs sm:text-sm font-medium transition-all duration-200 touch-target ${
                   selectedTag === tag.id
                     ? 'bg-white/30 ring-2 ring-white scale-105'
                     : 'bg-white/10 hover:bg-white/20'
@@ -93,22 +93,22 @@ const Hero: React.FC<HeroProps> = ({ onSearch, onTagClick, selectedTag }) => {
         </div>
 
         {/* 统计数据 */}
-        <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+        <div className="mt-10 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-4xl mx-auto">
           <div className="text-center">
-            <div className="text-3xl md:text-4xl font-bold text-white mb-2">100+</div>
-            <div className="text-emerald-200 text-sm">冷门城市</div>
+            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-1 sm:mb-2">100+</div>
+            <div className="text-emerald-200 text-xs sm:text-sm">冷门城市</div>
           </div>
           <div className="text-center">
-            <div className="text-3xl md:text-4xl font-bold text-white mb-2">31</div>
-            <div className="text-emerald-200 text-sm">省级行政区</div>
+            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-1 sm:mb-2">31</div>
+            <div className="text-emerald-200 text-xs sm:text-sm">省级行政区</div>
           </div>
           <div className="text-center">
-            <div className="text-3xl md:text-4xl font-bold text-white mb-2">5</div>
-            <div className="text-emerald-200 text-sm">热度等级</div>
+            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-1 sm:mb-2">5</div>
+            <div className="text-emerald-200 text-xs sm:text-sm">热度等级</div>
           </div>
           <div className="text-center">
-            <div className="text-3xl md:text-4xl font-bold text-white mb-2">∞</div>
-            <div className="text-emerald-200 text-sm">探索可能</div>
+            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-1 sm:mb-2">∞</div>
+            <div className="text-emerald-200 text-xs sm:text-sm">探索可能</div>
           </div>
         </div>
       </div>

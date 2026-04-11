@@ -41,6 +41,11 @@
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
   --radius-full: 9999px;
+
+  /* 动画时长 */
+  --anim-fast: 200ms;
+  --anim-normal: 300ms;
+  --anim-slow: 400ms;
 }
 
 /* 全局样式 */
@@ -147,53 +152,308 @@ body {
   -webkit-backdrop-filter: blur(10px);
 }
 
-/* 动画 */
+/* ================================================================
+ * 动画关键帧
+ * ================================================================ */
+
+/* 淡入 */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 上滑 */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 右滑 */
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* 缩放入场 */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 脉冲 */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+/* 骨架屏闪烁 */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* 按钮涟漪 */
+@keyframes ripple {
+  0% { transform: scale(0); opacity: 0.5; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+/* 浮动 */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
 }
 
+/* 脉冲发光 */
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 20px rgba(5, 150, 105, 0.3); }
   50% { box-shadow: 0 0 40px rgba(5, 150, 105, 0.6); }
 }
 
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
+/* 下滑 */
 @keyframes slide-down {
   0% { opacity: 0; transform: translateY(-10px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 
-.animate-slide-down {
-  animation: slide-down 0.2s ease-out;
+/* 上滑（带居中） */
+@keyframes slide-up {
+  0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
+/* 淡入简写 */
 @keyframes fade-in {
   0% { opacity: 0; }
   100% { opacity: 1; }
 }
 
+/* 缩放简写 */
 @keyframes scale-in {
   0% { opacity: 0; transform: scale(0.9); }
   100% { opacity: 1; transform: scale(1); }
 }
 
-.animate-fade-in {
-  animation: fade-in 0.3s ease-out;
+/* 交错入场 */
+@keyframes staggerFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.animate-scale-in {
-  animation: scale-in 0.3s ease-out;
+/* 地图标记脉冲 */
+@keyframes mapPulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.4); }
+  70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(5, 150, 105, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
 }
 
-/* ========== 移动端优化 ========== */
+/* ================================================================
+ * 动画工具类
+ * ================================================================ */
+
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+.animate-slide-down { animation: slide-down 0.2s ease-out; }
+.animate-slide-up { animation: slide-up 0.3s ease-out; }
+.animate-fade-in { animation: fade-in 0.3s ease-out; }
+.animate-scale-in { animation: scale-in 0.3s ease-out; }
+
+/* 标准动画类 */
+.anim-fade-in { animation: fadeIn var(--anim-normal) ease-out both; }
+.anim-slide-up { animation: slideUp var(--anim-normal) ease-out both; }
+.anim-slide-right { animation: slideRight var(--anim-normal) ease-out both; }
+.anim-scale-in { animation: scaleIn var(--anim-normal) ease-out both; }
+.anim-pulse { animation: pulse 1.5s ease-in-out infinite; }
+.anim-map-pulse { animation: mapPulse 2s ease-in-out infinite; }
+
+/* 交错动画延迟 */
+.stagger-1 { animation-delay: 50ms; }
+.stagger-2 { animation-delay: 100ms; }
+.stagger-3 { animation-delay: 150ms; }
+.stagger-4 { animation-delay: 200ms; }
+.stagger-5 { animation-delay: 250ms; }
+.stagger-6 { animation-delay: 300ms; }
+.stagger-7 { animation-delay: 350ms; }
+.stagger-8 { animation-delay: 400ms; }
+.stagger-9 { animation-delay: 450ms; }
+.stagger-10 { animation-delay: 500ms; }
+
+/* ================================================================
+ * 骨架屏
+ * ================================================================ */
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-text {
+  @apply rounded-md;
+  height: 1rem;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-title {
+  @apply rounded-md;
+  height: 1.5rem;
+  width: 60%;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-card {
+  @apply rounded-xl p-6;
+  background: white;
+}
+
+.skeleton-card > .skeleton,
+.skeleton-card > .skeleton-text,
+.skeleton-card > .skeleton-title {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* ================================================================
+ * 涟漪按钮
+ * ================================================================ */
+
+.btn-ripple {
+  @apply relative overflow-hidden;
+}
+
+.btn-ripple .ripple-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  animation: ripple 0.6s ease-out;
+  pointer-events: none;
+}
+
+/* ================================================================
+ * 页面切换过渡
+ * ================================================================ */
+
+.page-transition-enter {
+  animation: fadeIn var(--anim-normal) ease-out;
+}
+
+.page-transition-leave {
+  animation: fadeIn var(--anim-fast) ease-out reverse;
+}
+
+/* ================================================================
+ * 卡片交互
+ * ================================================================ */
+
+.interactive-card {
+  @apply transition-all duration-300 ease-out cursor-pointer;
+}
+
+.interactive-card:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: var(--shadow-xl);
+}
+
+.interactive-card:active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: var(--shadow-sm);
+  transition-duration: 100ms;
+}
+
+/* ================================================================
+ * 无障碍 - prefers-reduced-motion
+ * ================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-float,
+  .animate-pulse-glow,
+  .anim-pulse,
+  .anim-map-pulse {
+    animation: none !important;
+  }
+  .skeleton, .skeleton-text, .skeleton-title {
+    animation: none !important;
+    background: #e0e0e0;
+  }
+}
+
+/* ================================================================
+ * 移动端优化
+ * ================================================================ */
+
+/* 隐藏滚动条但保持滚动 */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 触摸目标最小 44px */
+@media (hover: none) and (pointer: coarse) {
+  /* 全局触摸目标 */
+  button, a, [role="button"],
+  input[type="button"], input[type="submit"], input[type="reset"],
+  select, .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* 缩小按钮特殊处理 */
+  button.w-10, .btn-sm {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+}
+
+/* 底部安全区域 */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/* 移动端响应式字体 */
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+  
+  input, textarea, select, button {
+    font-size: 16px !important; /* 防止 iOS 缩放 */
+  }
+}
 
 /* 移动端地图高度自适应 */
 @media (max-width: 768px) {
@@ -213,7 +473,7 @@ body {
     line-height: 1.2 !important;
   }
   
-  /* 移动端搜索框简化 */
+  /* 移动端搜索框 */
   .hero-search-input {
     padding: 0.75rem 1rem !important;
     padding-left: 2.5rem !important;
@@ -248,11 +508,20 @@ body {
   .city-ranking-card {
     padding: 0.75rem !important;
   }
+
+  /* 移动端主内容间距 */
+  .main-content {
+    padding: 1rem;
+  }
+  
+  /* 移动端卡片间距 */
+  .mobile-gap {
+    gap: 0.75rem !important;
+  }
 }
 
-/* 触摸设备优化 */
-@media (hover: none) {
-  /* 移除 hover 效果，避免触摸设备双击 */
+/* 触摸设备优化 - 移除 hover */
+@media (hover: none) and (pointer: coarse) {
   .card-adventure:hover {
     transform: none;
     box-shadow: var(--shadow-md);
@@ -262,10 +531,14 @@ body {
     transform: none;
   }
   
-  /* 增大触摸目标 */
-  button, a {
-    min-height: 44px;
-    min-width: 44px;
+  .interactive-card:hover {
+    transform: none;
+    box-shadow: var(--shadow-md);
+  }
+  
+  .interactive-card:active {
+    transform: scale(0.98);
+    box-shadow: var(--shadow-sm);
   }
 }
 

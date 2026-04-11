@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import DepartureSelector from './components/DepartureSelector';
@@ -8,22 +8,139 @@ import CityRanking from './components/CityRanking';
 import FilterPanel from './components/FilterPanel';
 import Footer from './components/Footer';
 import CityDetailModal from './components/CityDetailModal';
+import ItineraryPage from './pages/ItineraryPage';
+import LoginPage from './pages/LoginPage';
+import { SkeletonFilter, SkeletonMap, SkeletonGrid } from './components/Skeleton';
 import { CityData, cityData } from './data/cityData';
 
-// App component - Cold Travel Platform v2.0
+// ============================================================
+// API 集成：Zustand Stores + 拦截器
+// ============================================================
+import './api/interceptors'; // 注册全局 axios 拦截器
+import { useCityStore } from './store/cityStore';
+import { useFavoriteStore } from './store/favoriteStore';
+import { useHeatStore } from './store/heatStore';
+import { useAuthStore } from './store/authStore';
+
+/** 城市数据类型兼容：API City ↔ 本地 CityData */
+type AppCity = CityData;
+
+// App component - Cold Travel Platform v2.2 (Mobile UX + Animations)
 function App() {
-  // 状态管理
+  // --- 简易 Hash 路由 ---
+  const getHashPage = (): string => {
+    const hash = window.location.hash.replace('#', '');
+    return hash || 'home';
+  };
+  const [currentPage, setCurrentPage] = useState<string>(getHashPage());
+  const [pageTransition, setPageTransition] = useState(false);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setPageTransition(true);
+      setTimeout(() => {
+        setCurrentPage(getHashPage());
+        setPageTransition(false);
+      }, 150);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigateTo = useCallback((page: string) => {
+    setPageTransition(true);
+    setTimeout(() => {
+      window.location.hash = page;
+      setCurrentPage(page);
+      setPageTransition(false);
+    }, 150);
+  }, []);
+
+  // 如果是登录页面，单独渲染
+  if (currentPage === 'login') {
+    return (
+      <div className={`${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
+        <LoginPage
+          onNavigate={(page) => navigateTo(page)}
+          onLoginSuccess={() => {}}
+        />
+      </div>
+    );
+  }
+
+  // 如果是行程页面，单独渲染
+  if (currentPage === 'itinerary') {
+    return (
+      <div className={`min-h-screen bg-gray-50 ${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
+        <Header
+          onNavigate={(page) => navigateTo(page)}
+        />
+        <ItineraryPage />
+        <Footer onNavigate={(page) => navigateTo(page)} />
+      </div>
+    );
+  }
+
+  // --- Zustand Store 引用 ---
+  const {
+    cities: apiCities,
+    loading: citiesLoading,
+    error: citiesError,
+    loadCities,
+    loadCity,
+  } = useCityStore();
+
+  const { loadFavorites } = useFavoriteStore();
+  const { loadHeatmap, loadRankings } = useHeatStore();
+  const { user, loading: authLoading } = useAuthStore();
+
+  // --- UI 状态 ---
   const [selectedDeparture, setSelectedDeparture] = useState<string>('');
   const [selectedHoliday, setSelectedHoliday] = useState<string>('');
   const [selectedHeatLevels, setSelectedHeatLevels] = useState<number[]>([1, 2, 3, 4, 5]);
   const [sortBy, setSortBy] = useState<string>('heat-desc');
   const [searchKeyword, setSearchKeyword] = useState<string>('');
   const [selectedTag, setSelectedTag] = useState<string>('');
-  const [selectedCity, setSelectedCity] = useState<CityData | null>(null);
+  const [selectedCity, setSelectedCity] = useState<AppCity | null>(null);
   const [showAllHot, setShowAllHot] = useState<boolean>(false);
   const [showAllCold, setShowAllCold] = useState<boolean>(false);
 
-  // 解析出行时间对应的月份
+  // --- 数据源：优先使用 API 数据，回退到本地数据 ---
+  // 将 API City 类型映射为本地 CityData 类型
+  const effectiveCities: AppCity[] = useMemo(() => {
+    if (apiCities.length > 0) {
+      return apiCities.map((c) => ({
+        id: c.id,
+        name: c.name,
+        province: c.province,
+        heatLevel: c.heatLevel as 1 | 2 | 3 | 4 | 5,
+        description: c.description,
+        coordinates: [c.lng, c.lat] as [number, number],
+        tags: c.tags,
+        bestSeason: c.bestSeason,
+        avgCost: c.avgCost,
+        imageUrl: c.imageUrl,
+        reason: c.reason,
+      }));
+    }
+    return cityData; // 回退到本地数据
+  }, [apiCities]);
+
+  const isLoading = citiesLoading && apiCities.length === 0;
+
+  // --- 初始化：组件挂载时加载 API 数据 ---
+  useEffect(() => {
+    // 加载城市列表（初始请求，无筛选）
+    loadCities({ sortBy: 'heat-desc', limit: 100 }).catch(() => {
+      // API 不可用时静默回退到本地数据
+    });
+    // 预加载收藏和热度数据
+    loadFavorites().catch(() => {});
+    loadHeatmap().catch(() => {});
+    loadRankings('desc', 20).catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // --- 辅助函数 ---
   const getHolidayMonths = (holiday: string): number[] => {
     switch (holiday) {
       case '🧧 春节 (1-2 月)': return [1, 2];
@@ -38,11 +155,9 @@ function App() {
     }
   };
 
-  // 解析最佳季节对应的月份
   const getBestSeasonMonths = (season: string): number[] => {
     if (!season) return [];
     const months: number[] = [];
-    // 匹配 "5-9 月" 或 "3-4 月" 格式
     const match = season.match(/(\d+)-(\d+)\s*月/);
     if (match) {
       const start = parseInt(match[1]);
@@ -51,7 +166,6 @@ function App() {
         months.push(i);
       }
     } else {
-      // 匹配单个月份
       season.split(/[,\s月]/).forEach(s => {
         const num = parseInt(s);
         if (num >= 1 && num <= 12) months.push(num);
@@ -60,7 +174,6 @@ function App() {
     return months;
   };
 
-  // 标签关键词映射
   const tagKeywords: Record<string, string[]> = {
     '西藏秘境': ['西藏', '阿里', '那曲', '林芝', '拉萨'],
     '云南小众': ['云南', '腾冲', '香格里拉', '大理', '丽江'],
@@ -69,14 +182,13 @@ function App() {
     '古镇古村': ['古镇', '古村', '平遥', '凤凰', '宏村', '婺源'],
   };
 
-  // 筛选后的城市数据
+  // --- 筛选逻辑 ---
   const filteredCities = useMemo(() => {
-    let result = [...cityData];
+    let result = [...effectiveCities];
 
-    // 1. 关键词搜索
     if (searchKeyword.trim()) {
       const keyword = searchKeyword.trim().toLowerCase();
-      result = result.filter(city => 
+      result = result.filter(city =>
         city.name.toLowerCase().includes(keyword) ||
         city.province.toLowerCase().includes(keyword) ||
         city.description.toLowerCase().includes(keyword) ||
@@ -84,24 +196,21 @@ function App() {
       );
     }
 
-    // 2. 标签筛选
     if (selectedTag && tagKeywords[selectedTag]) {
       const keywords = tagKeywords[selectedTag];
       result = result.filter(city =>
-        keywords.some(k => 
-          city.province.includes(k) || 
+        keywords.some(k =>
+          city.province.includes(k) ||
           city.name.includes(k) ||
           city.tags?.some(tag => tag.includes(k))
         )
       );
     }
 
-    // 3. 热度等级筛选
     if (selectedHeatLevels.length > 0) {
       result = result.filter(city => selectedHeatLevels.includes(city.heatLevel));
     }
 
-    // 4. 出行时间筛选（匹配最佳季节）
     if (selectedHoliday) {
       const holidayMonths = getHolidayMonths(selectedHoliday);
       if (holidayMonths.length > 0) {
@@ -112,7 +221,6 @@ function App() {
       }
     }
 
-    // 5. 排序
     switch (sortBy) {
       case 'heat-desc':
         result.sort((a, b) => b.heatLevel - a.heatLevel);
@@ -129,93 +237,125 @@ function App() {
     }
 
     return result;
-  }, [searchKeyword, selectedTag, selectedHeatLevels, selectedHoliday, sortBy]);
+  }, [searchKeyword, selectedTag, selectedHeatLevels, selectedHoliday, sortBy, effectiveCities]);
 
-  // 热门城市（热度4-5）
-  const hotCities = useMemo(() => 
-    filteredCities.filter(c => c.heatLevel >= 4), 
+  const hotCities = useMemo(() =>
+    filteredCities.filter(c => c.heatLevel >= 4),
     [filteredCities]
   );
 
-  // 冷门城市（热度1-2）
-  const coldCities = useMemo(() => 
-    filteredCities.filter(c => c.heatLevel <= 2), 
+  const coldCities = useMemo(() =>
+    filteredCities.filter(c => c.heatLevel <= 2),
     [filteredCities]
   );
 
-  // 处理城市点击
-  const handleCityClick = (city: CityData) => {
+  // --- 事件处理 ---
+  const handleCityClick = (city: AppCity) => {
     setSelectedCity(city);
+    // 同时加载 API 最新城市详情
+    loadCity(city.id).catch(() => {});
   };
 
-  // 处理搜索
   const handleSearch = (keyword: string) => {
     setSearchKeyword(keyword);
-    setSelectedTag(''); // 清除标签筛选
+    setSelectedTag('');
   };
 
-  // 处理标签点击
   const handleTagClick = (tag: string) => {
     setSelectedTag(tag);
-    setSearchKeyword(''); // 清除关键词搜索
+    setSearchKeyword('');
   };
 
-  // 处理导航（滚动到对应区域）
   const handleNavigate = (page: string) => {
     switch (page) {
       case 'home':
+        navigateTo('home');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         break;
       case 'map':
-        document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth' });
+        navigateTo('home');
+        setTimeout(() => {
+          document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
         break;
       case 'search':
-        const searchInput = document.querySelector('input[type="text"]') as HTMLInputElement;
-        searchInput?.focus();
+        navigateTo('home');
+        setTimeout(() => {
+          const searchInput = document.querySelector('input[type="text"]') as HTMLInputElement;
+          searchInput?.focus();
+        }, 100);
         break;
       case 'favorites':
-        // TODO: 实现收藏功能
-        alert('收藏功能即将上线！');
+        navigateTo('home');
+        if (user) {
+          loadFavorites().catch(() => {});
+        } else {
+          alert('请先登录后再使用收藏功能！');
+        }
+        break;
+      case 'itinerary':
+        navigateTo('itinerary');
         break;
       default:
-        console.log('Navigate to:', page);
+        navigateTo(page);
     }
   };
 
-  // 关闭详情弹窗
   const handleCloseModal = () => {
     setSelectedCity(null);
   };
 
+  // --- 渲染 ---
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* 全局加载指示器 */}
+      {isLoading && (
+        <div className="fixed top-0 left-0 right-0 z-50 bg-emerald-500 text-white text-center py-2 text-sm anim-slide-down">
+          🔄 正在加载城市数据...
+        </div>
+      )}
+
+      {/* 错误提示 */}
+      {citiesError && apiCities.length === 0 && (
+        <div className="fixed top-0 left-0 right-0 z-50 bg-red-500 text-white text-center py-2 text-sm anim-slide-down">
+          ⚠️ API 服务暂不可用，使用本地数据
+        </div>
+      )}
+
+      {/* 登录用户提示 */}
+      {user && !authLoading && (
+        <div className="fixed top-0 left-0 right-0 z-50 bg-blue-500 text-white text-center py-2 text-sm anim-slide-down">
+          👋 欢迎，{user.name}！
+        </div>
+      )}
+
       {/* Header */}
       <Header onNavigate={handleNavigate} />
 
       {/* Hero Section */}
-      <Hero 
-        onSearch={handleSearch} 
+      <Hero
+        onSearch={handleSearch}
         onTagClick={handleTagClick}
         selectedTag={selectedTag}
       />
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 transition-opacity duration-150 ${pageTransition ? 'opacity-0' : 'opacity-100'}`}>
         {/* 搜索结果提示 */}
         {(searchKeyword || selectedTag) && (
-          <div className="mb-6 p-4 bg-emerald-50 rounded-lg border border-emerald-200">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-600 font-medium">
-                  🔍 找到{filteredCities.length} 个相关目的地
+          <div className="mb-6 p-4 bg-emerald-50 rounded-lg border border-emerald-200 anim-slide-right">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-emerald-600 font-medium text-sm sm:text-base">
+                  🔍 找到 {filteredCities.length} 个相关目的地
                 </span>
                 {selectedTag && (
-                  <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded text-sm">
+                  <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded text-xs sm:text-sm">
                     {selectedTag}
                   </span>
                 )}
                 {searchKeyword && (
-                  <span className="text-stone-500 text-sm">
+                  <span className="text-stone-500 text-xs sm:text-sm">
                     关键词: "{searchKeyword}"
                   </span>
                 )}
@@ -225,7 +365,7 @@ function App() {
                   setSearchKeyword('');
                   setSelectedTag('');
                 }}
-                className="text-stone-500 hover:text-stone-700 text-sm"
+                className="text-stone-500 hover:text-stone-700 text-sm flex-shrink-0 touch-target"
               >
                 清除筛选 ✕
               </button>
@@ -234,74 +374,97 @@ function App() {
         )}
 
         {/* Filters Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <DepartureSelector
-            selectedDeparture={selectedDeparture}
-            onSelectDeparture={setSelectedDeparture}
-          />
-          <HolidaySelector
-            selectedHoliday={selectedHoliday}
-            onSelectHoliday={setSelectedHoliday}
-          />
-          <FilterPanel
-            selectedHeatLevels={selectedHeatLevels}
-            onHeatLevelChange={setSelectedHeatLevels}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-          />
-          <div className="bg-gradient-to-br from-green-500 to-green-700 rounded-lg shadow-md p-6 text-white">
-            <h3 className="text-lg font-semibold mb-4">💡 旅行小贴士</h3>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-2">
-                <span>✓</span>
-                <span>避开节假日高峰，选择冷门目的地</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span>✓</span>
-                <span>提前规划行程，预订住宿和交通</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span>✓</span>
-                <span>关注当地天气，准备合适的衣物</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span>✓</span>
-                <span>尊重当地文化和习俗</span>
-              </li>
-            </ul>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
+          {isLoading ? (
+            <>
+              <SkeletonFilter />
+              <SkeletonFilter />
+              <SkeletonFilter />
+            </>
+          ) : (
+            <>
+              <DepartureSelector
+                selectedDeparture={selectedDeparture}
+                onSelectDeparture={setSelectedDeparture}
+              />
+              <HolidaySelector
+                selectedHoliday={selectedHoliday}
+                onSelectHoliday={setSelectedHoliday}
+              />
+              <FilterPanel
+                selectedHeatLevels={selectedHeatLevels}
+                onHeatLevelChange={setSelectedHeatLevels}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+              />
+              <div className="bg-gradient-to-br from-green-500 to-green-700 rounded-lg shadow-md p-5 sm:p-6 text-white">
+                <h3 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4">💡 旅行小贴士</h3>
+                <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
+                  <li className="flex items-start gap-2">
+                    <span>✓</span>
+                    <span>避开节假日高峰，选择冷门目的地</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span>✓</span>
+                    <span>提前规划行程，预订住宿和交通</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span>✓</span>
+                    <span>关注当地天气，准备合适的衣物</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span>✓</span>
+                    <span>尊重当地文化和习俗</span>
+                  </li>
+                </ul>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Map Section */}
-        <div id="map-section" className="mb-8">
-          <ChinaMap
-            onCityClick={handleCityClick}
-            cities={filteredCities}
-          />
+        <div id="map-section" className="mb-6 sm:mb-8">
+          {isLoading ? (
+            <SkeletonMap />
+          ) : (
+            <ChinaMap
+              onCityClick={handleCityClick}
+              cities={filteredCities}
+            />
+          )}
         </div>
 
         {/* Rankings Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <CityRanking
-            cities={showAllHot ? hotCities : hotCities.slice(0, 10)}
-            onCitySelect={(cityId) => {
-              const city = cityData.find(c => c.id === cityId);
-              if (city) handleCityClick(city);
-            }}
-            type="hot"
-            showAll={showAllHot}
-            onToggleShowAll={() => setShowAllHot(!showAllHot)}
-          />
-          <CityRanking
-            cities={showAllCold ? coldCities : coldCities.slice(0, 10)}
-            onCitySelect={(cityId) => {
-              const city = cityData.find(c => c.id === cityId);
-              if (city) handleCityClick(city);
-            }}
-            type="cold"
-            showAll={showAllCold}
-            onToggleShowAll={() => setShowAllCold(!showAllCold)}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          {isLoading ? (
+            <>
+              <SkeletonGrid count={5} />
+              <SkeletonGrid count={5} />
+            </>
+          ) : (
+            <>
+              <CityRanking
+                cities={showAllHot ? hotCities : hotCities.slice(0, 10)}
+                onCitySelect={(cityId) => {
+                  const city = effectiveCities.find(c => c.id === cityId);
+                  if (city) handleCityClick(city);
+                }}
+                type="hot"
+                showAll={showAllHot}
+                onToggleShowAll={() => setShowAllHot(!showAllHot)}
+              />
+              <CityRanking
+                cities={showAllCold ? coldCities : coldCities.slice(0, 10)}
+                onCitySelect={(cityId) => {
+                  const city = effectiveCities.find(c => c.id === cityId);
+                  if (city) handleCityClick(city);
+                }}
+                type="cold"
+                showAll={showAllCold}
+                onToggleShowAll={() => setShowAllCold(!showAllCold)}
+              />
+            </>
+          )}
         </div>
       </main>
 
@@ -309,9 +472,7 @@ function App() {
       <Footer onNavigate={handleNavigate} />
 
       {/* City Detail Modal */}
-      {selectedCity && (
-        <CityDetailModal city={selectedCity} onClose={handleCloseModal} />
-      )}
+      <CityDetailModal city={selectedCity} onClose={handleCloseModal} />
     </div>
   );
 }
