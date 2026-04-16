@@ -16,6 +16,10 @@ export interface City {
   bestSeason?: string;
   avgCost?: number;
   imageUrl?: string;
+  // 新增：真实价格数据
+  avg_flight_price?: number;
+  avg_hotel_price?: number;
+  cold_score?: number;
   // 评判依据
   reason?: {
     hotelPrice: 'low' | 'medium' | 'high';
@@ -138,9 +142,13 @@ export interface ApiResponse<T> {
 
 /** 分页响应 */
 export interface PaginatedResponse<T> {
-  data: T[];
-  cursor: string | null;
-  hasMore: boolean;
+  cities: T[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    total_pages: number;
+  };
 }
 
 // --- 筛选参数 ---

@@ -41,3 +41,44 @@ htmlcov/
 
 # Cloudflare
 .wrangler/
+.frontend/.wrangler/
+
+# Generated / intermediate files
+*.sql
+!database/schema.sql
+!database/seed/*.sql
+
+# Data collector output
+data-collector/*.json
+!data-collector/collect*.mjs
+!data-collector/crawl*.mjs
+!data-collector/COLLECTION_REPORT.md
+!data-collector/PRICE_DATA_INVENTORY.md
+!data-collector/package.json
+
+# Frontend root junk
+frontend/*.json
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/tailwind.config.ts
+!frontend/postcss.config.js
+!frontend/wrangler.toml
+frontend/*.cjs
+frontend/*.js
+!frontend/.github/
+frontend/*.txt
+
+# Crawler output
+crawler/*.json
+
+# Scripts temp output
+scripts/*.json
+scripts/price_track_*
+
+# Hotel prices
+hotel-prices/
+
+# Pipeline
+.pipeline/

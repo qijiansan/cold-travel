@@ -5,9 +5,9 @@
 import apiClient from './client';
 import type { ApiResponse, HeatmapData, CityHeatRanking } from '../types';
 
-/** 获取热度地图数据 */
+/** 获取度地图数据 */
 export async function fetchHeatmap(): Promise<HeatmapData> {
-  const res = await apiClient.get<ApiResponse<HeatmapData>>('/heat/map');
+  const res = await apiClient.get<ApiResponse<HeatmapData>>('/heat/heatmap');
   return res.data.data;
 }
 

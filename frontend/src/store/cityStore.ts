@@ -36,10 +36,15 @@ export const useCityStore = create<CityState>((set, get) => ({
     set({ loading: true, error: null });
     try {
       const result = await fetchCities(params);
+      // fetchCities 已返回解包后的 PaginatedResponse: { cities: [...], pagination: {...} }
+      const citiesArray = result?.cities ?? (Array.isArray(result) ? result : []);
+      const cities = Array.isArray(citiesArray) ? citiesArray : [];
       set({
-        cities: params?.cursor ? [...get().cities, ...result.data] : result.data,
-        cursor: result.cursor,
-        hasMore: result.hasMore,
+        cities: params?.cursor ? [...get().cities, ...cities] : cities,
+        cursor: result?.pagination?.page && result?.pagination?.total_pages && result.pagination.page < result.pagination.total_pages 
+          ? String(result.pagination.page + 1) 
+          : null,
+        hasMore: !!(result?.pagination?.page && result?.pagination?.total_pages && result.pagination.page < result.pagination.total_pages),
         loading: false,
       });
     } catch (err: any) {
@@ -48,12 +53,12 @@ export const useCityStore = create<CityState>((set, get) => ({
   },
 
   loadCity: async (id: string) => {
-    set({ loading: true, error: null });
+    // ⚠️ 不设置全局 loading，避免影响主页面渲染
     try {
       const city = await fetchCityById(id);
-      set({ currentCity: city, loading: false });
+      set({ currentCity: city });
     } catch (err: any) {
-      set({ error: err.message || '加载城市详情失败', loading: false });
+      console.warn('loadCity error:', err.message);
     }
   },
 

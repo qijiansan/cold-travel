@@ -1,119 +1,185 @@
-# 冷门旅行平台 (Cold Travel)
+# 🧊 Cold Travel - 冷门旅行
 
-发现世界各地的小众旅行目的地，探索不一样的旅行体验。
+> 发现冷门目的地，规划高性价比旅行
 
-## 🚀 快速开始
+**线上地址**: https://travel.3tree.top
 
-### 前置要求
+一个专注于发现和推荐小众旅行目的地的 Web 应用，提供城市探索、热度排行、行程规划、酒店价格对比等功能。
 
-- Node.js 18+
-- Python 3.10+
-- APISpace API 密钥
+---
 
-### 安装
+## ✨ 功能特性
 
-#### 1. 克隆项目
+- 🗺️ **地图探索** — ECharts 中国地图可视化，支持省份下钻和城市散点
+- 📊 **热度排行** — 冷门/热门城市排行，热力图数据
+- 🔍 **高级搜索** — 多维度筛选（省份/热度/标签/价格/季节/排序）
+- ❤️ **收藏管理** — 收藏心仪城市，随时查看
+- 📅 **行程规划** — 创建和管理旅行行程，添加活动节点
+- 🏨 **酒店价格** — 节假日 vs 非节假日价格对比，溢价率分析
+- ❄️ **Cold Score** — 冷门指数评分，帮你找到最冷门的目的地
+- 🔐 **用户系统** — 注册/登录/JWT 认证
 
-```bash
-git clone <repository-url>
-cd cold-travel
+---
+
+## 🏗️ 技术架构
+
+| 层级 | 技术 | 说明 |
+|------|------|------|
+| **前端** | React 18 + TypeScript | 组件化开发，类型安全 |
+| **UI** | Tailwind CSS | 原子化 CSS 框架 |
+| **可视化** | ECharts 5 | 地图展示、数据可视化 |
+| **路由** | React Router 7 | SPA 路由管理 |
+| **状态** | Zustand 5 | 轻量级状态管理 |
+| **后端** | Hono 4 | 边缘计算 API 框架 |
+| **数据库** | Cloudflare D1 | 基于 SQLite 的边缘数据库 |
+| **认证** | JWT (jose) + bcrypt | 无状态认证 |
+| **部署** | Cloudflare Pages + Workers | 全球 CDN，边缘计算 |
+
+```
+┌─────────────────────────────────────┐
+│        Cloudflare Pages             │
+│     React + TypeScript SPA          │
+│    https://travel.3tree.top         │
+└────────────────┬────────────────────┘
+                 │ HTTPS
+                 ▼
+┌─────────────────────────────────────┐
+│    Cloudflare Workers (Hono)        │
+│   /api/cities  /api/heat            │
+│   /api/auth    /api/favorites       │
+│   /api/itineraries /api/prices      │
+└────────────────┬────────────────────┘
+                 │
+                 ▼
+┌─────────────────────────────────────┐
+│      Cloudflare D1 (SQLite)         │
+│  users | cities | favorites          │
+│  itineraries | activities            │
+│  heat_analytics | price_cache        │
+└─────────────────────────────────────┘
 ```
 
-#### 2. 前端安装
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-访问 http://localhost:3000
-
-#### 3. 后端安装
-
-```bash
-cd backend
-python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# macOS/Linux
-source venv/bin/activate
-
-pip install -r requirements.txt
-
-# 复制环境变量文件
-cp .env.example .env
-# 编辑 .env 填入你的 APISPACE_API_KEY
-
-# 启动服务
-uvicorn app.main:app --reload
-```
-
-访问 http://localhost:8000/docs 查看 API 文档
+---
 
 ## 📁 项目结构
 
 ```
 cold-travel/
-├── frontend/          # React + TypeScript 前端
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   └── services/
+├── frontend/              # 前端 + Workers API
+│   ├── src/               # React 源码
+│   │   ├── pages/         # 页面组件 (10 个页面)
+│   │   ├── components/    # 可复用组件 (20+ 个)
+│   │   ├── api/           # API 客户端层
+│   │   ├── store/         # Zustand 状态管理 (5 个 store)
+│   │   └── types/         # TypeScript 类型定义
+│   ├── functions/         # Cloudflare Workers API (Hono)
+│   │   ├── [[path]].js    # 统一路由入口
+│   │   ├── utils/         # db.ts / auth.ts / validation.ts
+│   │   └── types/         # Workers 类型定义
+│   ├── public/            # 静态资源
+│   │   ├── china-full-map.json  # 中国地图 GeoJSON
+│   │   └── provinces.json       # 省份 GeoJSON
+│   ├── wrangler.toml      # Cloudflare 配置
 │   └── package.json
-├── backend/           # FastAPI 后端
-│   ├── app/
-│   ├── routes/
-│   ├── models/
-│   └── services/
-├── docs/              # 文档
-└── scripts/           # 工具脚本
+├── database/              # 数据库 schema 和种子数据
+│   ├── schema.sql         # 9 张表
+│   └── seed/
+│       └── cities.seed.sql
+├── data-collector/        # 价格数据采集工具
+│   ├── collect-real-prices.mjs  # Booking API 采集
+│   └── COLLECTION_REPORT.md
+├── scripts/               # 数据导入和维护脚本
+└── docs/                  # 项目文档
 ```
-
-## 🔧 技术栈
-
-- **前端**: React 18 + TypeScript + Vite + ECharts
-- **后端**: Python 3.10+ + FastAPI
-- **数据库**: SQLite (MVP) / PostgreSQL (生产)
-- **部署**: Cloudflare Pages + Workers
-
-## 📖 API 文档
-
-启动后端后访问 http://localhost:8000/docs
-
-### 主要接口
-
-- `GET /api/search?q=关键词` - 搜索目的地
-- `GET /api/destination/{id}` - 获取目的地详情
-- `GET /api/map/data?region=world` - 获取地图数据
-
-## 🌍 部署
-
-### 前端部署到 Cloudflare Pages
-
-```bash
-cd frontend
-npm run build
-# 将 dist 目录部署到 Cloudflare Pages
-```
-
-### 后端部署到 Cloudflare Workers
-
-```bash
-cd backend
-wrangler deploy
-```
-
-## 🤝 贡献
-
-欢迎提交 Issue 和 Pull Request!
-
-## 📄 许可证
-
-MIT
 
 ---
 
-**MVP 版本** - 2026 年 4 月
+## 🚀 快速开始
+
+### 环境要求
+
+- Node.js 18+
+- npm 9+
+- Wrangler CLI (`npm install -g wrangler`)
+
+### 安装
+
+```bash
+git clone https://github.com/qijiansan/cold-travel.git
+cd cold-travel/frontend
+npm install
+```
+
+### 开发
+
+```bash
+npm run dev       # 启动开发服务器 (http://localhost:5173)
+```
+
+### 构建
+
+```bash
+npm run build     # 构建生产版本
+```
+
+### 部署
+
+```bash
+# 部署到 Cloudflare Pages
+wrangler pages deploy dist --project-name=cold-travel-prod --commit-dirty=true
+```
+
+---
+
+## 📊 数据库
+
+项目使用 Cloudflare D1 数据库，包含 9 张表：
+
+| 表名 | 说明 |
+|------|------|
+| `users` | 用户信息 |
+| `cities` | 城市数据（224 个城市，覆盖 50+ 国家） |
+| `favorites` | 用户收藏 |
+| `itineraries` | 行程 |
+| `activities` | 行程活动节点 |
+| `heat_analytics` | 热度分析 |
+| `price_cache` | 酒店/机票价格缓存 |
+| `sessions` | 用户会话 |
+| `audit_logs` | 审计日志 |
+
+---
+
+## 🔌 API 端点
+
+| 模块 | 端点 | 说明 |
+|------|------|------|
+| 健康 | `GET /api/health` | 健康检查 |
+| 城市 | `GET /api/cities` | 列表（分页/筛选/搜索） |
+| 城市 | `GET /api/cities/:id` | 详情 |
+| 热度 | `GET /api/heat/rankings` | 排行 |
+| 热度 | `GET /api/heat/heatmap` | 热力图数据 |
+| 认证 | `POST /api/auth/register` | 注册 |
+| 认证 | `POST /api/auth/login` | 登录 |
+| 认证 | `GET /api/auth/me` | 当前用户 |
+| 收藏 | `POST /api/favorites` | 添加收藏 |
+| 收藏 | `GET /api/favorites` | 收藏列表 |
+| 收藏 | `DELETE /api/favorites/:id` | 删除收藏 |
+| 行程 | `GET /api/itineraries` | 行程列表 |
+| 行程 | `POST /api/itineraries` | 创建行程 |
+| 行程 | `GET /api/itineraries/:id` | 行程详情 |
+| 活动 | `POST /api/itineraries/:id/activities` | 添加活动 |
+| 活动 | `GET /api/itineraries/:id/activities` | 活动列表 |
+
+---
+
+## 📝 开发进度
+
+- [x] **阶段一：后端基础** — D1 数据库、21 个 API 端点、224 个城市数据
+- [x] **阶段二：前端功能** — 注册/收藏/行程/地图/搜索/详情页
+- [ ] **阶段三：数据与体验** — 动画优化、SEO、PWA、移动端打磨
+
+---
+
+## 📄 License
+
+MIT

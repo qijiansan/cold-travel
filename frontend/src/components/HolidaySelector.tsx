@@ -5,15 +5,9 @@ interface HolidaySelectorProps {
   onSelectHoliday: (holiday: string) => void;
 }
 
+// 当前仅支持五一数据，其他节假日数据持续积累中
 const holidays = [
-  { value: '🧧 春节 (1-2 月)', label: '🧧 春节', period: '1-2 月' },
-  { value: '🌸 清明 (4 月)', label: '🌸 清明', period: '4 月' },
-  { value: '💼 五一 (5 月)', label: '💼 五一', period: '5 月' },
-  { value: '🐲 端午 (6 月)', label: '🐲 端午', period: '6 月' },
-  { value: '☀️ 暑假 (7-8 月)', label: '☀️ 暑假', period: '7-8 月' },
-  { value: '🥮 中秋 (9 月)', label: '🥮 中秋', period: '9 月' },
-  { value: '🇨🇳 国庆 (10 月)', label: '🇨🇳 国庆', period: '10 月' },
-  { value: '❄️ 寒假 (1-2 月)', label: '❄️ 寒假', period: '1-2 月' },
+  { value: '💼 五一 2026 (5 月)', label: '💼 五一 2026', period: '5 月', year: 2026 },
 ];
 
 const HolidaySelector: React.FC<HolidaySelectorProps> = ({
@@ -40,21 +34,14 @@ const HolidaySelector: React.FC<HolidaySelectorProps> = ({
         ))}
       </select>
 
-      {/* 快捷节假日选择 - 移动端显示 */}
-      <div className="mt-3 flex flex-wrap gap-2 sm:hidden">
-        {holidays.map(holiday => (
-          <button
-            key={holiday.value}
-            onClick={() => onSelectHoliday(holiday.value)}
-            className={`px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 touch-target ${
-              selectedHoliday === holiday.value
-                ? 'bg-amber-500 text-white shadow-md'
-                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
-            }`}
-          >
-            {holiday.label}
-          </button>
-        ))}
+      {/* 数据提示 */}
+      <div className="mt-3 p-3 bg-amber-50 rounded-lg border border-amber-200">
+        <p className="text-xs text-amber-700 font-medium">
+          💡 当前仅支持五一数据
+        </p>
+        <p className="text-xs text-amber-600 mt-1">
+          更多节假日数据持续积累中...
+        </p>
       </div>
 
       {selectedHoliday && (
@@ -63,7 +50,7 @@ const HolidaySelector: React.FC<HolidaySelectorProps> = ({
             推荐适合 <span className="font-bold text-amber-600">{holidays.find(h => h.value === selectedHoliday)?.label}</span> 的目的地
           </p>
           <p className="text-xs text-stone-500 mt-1">
-            避开人流高峰，享受优质体验
+            价格数据基于 2026 年五一假期
           </p>
         </div>
       )}

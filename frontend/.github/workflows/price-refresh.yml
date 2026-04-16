@@ -1,0 +1,30 @@
+name: Monthly Price Refresh
+on:
+  schedule:
+    # 每月 1 号 UTC 19:00 = 北京时间 次日 03:00
+    - cron: '0 19 1 * *'
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  refresh-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refresh base prices for all cities
+        env:
+          API_URL: https://travel.3tree.top
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+        run: |
+          # 1. 获取所有城市 ID
+          CITIES=$(curl -s "$API_URL/api/cities?limit=1000" | jq -r '.data.cities[].id')
+
+          # 2. 逐个刷新基准价格
+          for CITY_ID in $CITIES; do
+            echo "Refreshing price for city: $CITY_ID"
+            curl -s -X POST "$API_URL/api/prices/refresh" \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $ADMIN_SECRET" \
+              -d "{\"city_id\": \"$CITY_ID\"}"
+            sleep 1  # 避免限流
+          done
+
+          echo "All base prices refreshed!"

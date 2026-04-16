@@ -44,7 +44,7 @@ const Hero: React.FC<HeroProps> = ({ onSearch, onTagClick, selectedTag }) => {
           <p className="text-base sm:text-lg md:text-xl text-emerald-100 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed">
             避开人潮，发现真正的小众目的地。从西藏秘境到新疆古城，
             <br className="hidden md:block" />
-            100+ 冷门城市等你来探索。
+            300+ 冷门城市等你来探索。
           </p>
 
           {/* 搜索框 */}
@@ -95,7 +95,7 @@ const Hero: React.FC<HeroProps> = ({ onSearch, onTagClick, selectedTag }) => {
         {/* 统计数据 */}
         <div className="mt-10 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-4xl mx-auto">
           <div className="text-center">
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-1 sm:mb-2">100+</div>
+            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-1 sm:mb-2">348</div>
             <div className="text-emerald-200 text-xs sm:text-sm">冷门城市</div>
           </div>
           <div className="text-center">

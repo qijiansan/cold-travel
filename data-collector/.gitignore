@@ -1,0 +1,26 @@
+# 环境变量（包含 API Key，切勿提交）
+.env
+
+# 编译输出
+dist/
+*.js
+*.d.ts
+*.js.map
+
+# 依赖
+node_modules/
+
+# 采集输出
+output.sql
+output.json
+failed-cities.json
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

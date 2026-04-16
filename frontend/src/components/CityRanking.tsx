@@ -1,5 +1,5 @@
 import React from 'react';
-import { CityData, heatLevelColors, heatLevelLabels } from '../data/cityData';
+import { CityData, heatLevelColors, heatLevelLabels, priceLabels, priceColors, getColdScoreLabel, getColdScoreColor } from '../data/cityData';
 import AnimatedCard from './AnimatedCard';
 
 interface CityRankingProps {
@@ -47,7 +47,7 @@ const CityRanking: React.FC<CityRankingProps> = ({
       <p className="text-stone-500 text-sm mb-4 sm:mb-6">{subtitle}</p>
 
       <div className="space-y-2 sm:space-y-3">
-        {cities.map((city, index) => (
+        {cities.map((city: any, index) => (
           <AnimatedCard
             key={city.id}
             onClick={() => onCitySelect?.(city.id)}
@@ -73,24 +73,66 @@ const CityRanking: React.FC<CityRankingProps> = ({
                   </h4>
                   <span className="text-xs text-stone-400 flex-shrink-0">{city.province}</span>
                 </div>
-                <p className="text-xs sm:text-sm text-stone-500 truncate">{city.description}</p>
-                {/* 最佳季节和预估花费 */}
-                <div className="flex gap-2 mt-1 text-xs text-stone-400">
-                  {city.bestSeason && (
-                    <span>最佳: {city.bestSeason}</span>
+                
+                {/* 最佳季节 */}
+                {city.bestSeason && (
+                  <div className="text-xs text-stone-500 mt-0.5">
+                    · 最佳：{city.bestSeason}
+                  </div>
+                )}
+                
+                {/* 真实价格展示 */}
+                <div className="flex items-center gap-3 mt-1 flex-wrap">
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs text-stone-500">酒店</span>
+                    {city.avg_hotel_price ? (
+                      <>
+                        <span className="text-sm font-bold text-emerald-600">¥{city.avg_hotel_price}</span>
+                        <span className="text-xs text-stone-400">/晚</span>
+                      </>
+                    ) : (
+                      <span className="text-xs text-stone-400">暂无价格数据</span>
+                    )}
+                  </div>
+                  
+                  {/* 拥挤程度 (基于 reason 或 cold_score) */}
+                  {city.reason && (
+                    <span className="text-xs text-stone-500">
+                      {city.reason.crowdLevel === 'low' ? '👤 人少' : city.reason.crowdLevel === 'medium' ? '👤 适中' : '👥 人多'}
+                    </span>
                   )}
-                  {city.avgCost && (
-                    <span>¥{city.avgCost}/人</span>
-                  )}
+                </div>
+                
+                {/* 数据源提示 */}
+                <div className="text-[10px] text-stone-400 mt-1">
+                  💡 价格基于 2026 年五一假期数据
                 </div>
               </div>
 
-              {/* 热度标签 */}
-              <div
-                className="px-2.5 py-1.5 rounded-full text-xs font-bold text-white flex-shrink-0"
-                style={{ backgroundColor: heatLevelColors[city.heatLevel] }}
-              >
-                {heatLevelLabels[city.heatLevel].split(' ')[1]}
+              {/* 冷门指数标签 */}
+              <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                {city.cold_score !== undefined && city.cold_score !== null ? (
+                  <>
+                    <div
+                      className="px-2.5 py-1.5 rounded-full text-xs font-bold text-white"
+                      style={{ backgroundColor: getColdScoreColor(city.cold_score) }}
+                    >
+                      {getColdScoreLabel(city.cold_score)}
+                    </div>
+                    <span className="text-[10px] text-stone-400">
+                      指数 {city.cold_score}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <div
+                      className="px-2.5 py-1.5 rounded-full text-xs font-bold text-white"
+                      style={{ backgroundColor: heatLevelColors[city.heatLevel as keyof typeof heatLevelColors] || '#9CA3AF' }}
+                    >
+                      {heatLevelLabels[city.heatLevel as keyof typeof heatLevelLabels] || '未知'}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </AnimatedCard>

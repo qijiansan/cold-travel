@@ -3,7 +3,24 @@
 // ============================================================
 
 import apiClient from './client';
-import type { ApiResponse, LoginRequest, LoginResponse, AuthTokens } from '../types';
+import type { ApiResponse, LoginRequest, LoginResponse, AuthTokens, User } from '../types';
+
+export interface RegisterInput {
+  email: string;
+  username: string;
+  password: string;
+}
+
+export interface RegisterResponse {
+  user: User;
+  tokens: AuthTokens;
+}
+
+/** 用户注册 */
+export async function register(data: RegisterInput): Promise<RegisterResponse> {
+  const res = await apiClient.post<ApiResponse<RegisterResponse>>('/auth/register', data);
+  return res.data.data;
+}
 
 /** 用户登录 */
 export async function login(data: LoginRequest): Promise<LoginResponse> {

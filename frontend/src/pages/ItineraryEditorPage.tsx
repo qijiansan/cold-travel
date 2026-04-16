@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useItineraryStore } from '../store/itineraryStore';
 import { useCityStore } from '../store/cityStore';
 import Header from '../components/Header';
@@ -11,10 +11,11 @@ interface ItineraryEditorPageProps {
 }
 
 export default function ItineraryEditorPage({ onNavigate, itineraryId }: ItineraryEditorPageProps) {
-  const { createItinerary, loadItinerary, currentItinerary, loading } = useItineraryStore();
+  const { createItinerary, updateItinerary, loadItinerary, currentItinerary, loading } = useItineraryStore();
   const { cities: apiCities } = useCityStore();
   
   const isEditMode = !!itineraryId;
+  const initializedRef = useRef(false);
   
   // 表单状态
   const [title, setTitle] = useState('');
@@ -25,6 +26,51 @@ export default function ItineraryEditorPage({ onNavigate, itineraryId }: Itinera
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // 解析 URL 中的 city 参数，预填城市
+  useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+
+    const hash = window.location.hash;
+    const queryIndex = hash.indexOf('?');
+    if (queryIndex === -1) return;
+
+    const params = new URLSearchParams(hash.slice(queryIndex + 1));
+    const cityParam = params.get('city');
+    if (!cityParam) return;
+
+    const cityIds = cityParam.split(',').filter(Boolean);
+    if (cityIds.length === 0) return;
+
+    setSelectedCityIds(cityIds);
+
+    // 尝试从已有城市数据中获取城市名
+    const cityNames = cityIds
+      .map(id => apiCities.find(c => c.id === id)?.name)
+      .filter(Boolean) as string[];
+
+    if (cityNames.length > 0) {
+      setTitle(`${cityNames.join('、')} 旅行计划`);
+    } else {
+      setTitle('旅行计划');
+    }
+  }, []);
+
+  // 当城市数据加载完成后，如果已通过 URL 预填但还没有标题，更新标题
+  useEffect(() => {
+    if (!initializedRef.current || isEditMode) return;
+    if (selectedCityIds.length === 0) return;
+    if (title && title !== '旅行计划') return;
+
+    const cityNames = selectedCityIds
+      .map(id => apiCities.find(c => c.id === id)?.name)
+      .filter(Boolean) as string[];
+
+    if (cityNames.length > 0) {
+      setTitle(`${cityNames.join('、')} 旅行计划`);
+    }
+  }, [apiCities]);
+
   // 编辑模式：加载行程数据
   useEffect(() => {
     if (itineraryId) {
@@ -32,9 +78,10 @@ export default function ItineraryEditorPage({ onNavigate, itineraryId }: Itinera
     }
   }, [itineraryId]);
 
-  // 填充编辑数据
+  // 填充编辑数据（编辑模式优先级高于 URL 参数）
   useEffect(() => {
     if (currentItinerary && isEditMode) {
+      initializedRef.current = true;
       setTitle(currentItinerary.title || '');
       setStartDate(currentItinerary.startDate || '');
       setEndDate(currentItinerary.endDate || '');
@@ -102,15 +149,16 @@ export default function ItineraryEditorPage({ onNavigate, itineraryId }: Itinera
       };
 
       if (isEditMode) {
-        // TODO: 实现更新行程的 API
-        alert('编辑功能开发中...');
+        await updateItinerary(itineraryId!, data);
+        alert('行程更新成功！');
+        onNavigate('itinerary-list');
       } else {
         await createItinerary(data);
         alert('行程创建成功！');
         onNavigate('itinerary-list');
       }
     } catch (err: any) {
-      setError(err.message || '创建行程失败，请稍后重试');
+      setError(err.message || (isEditMode ? '更新行程失败' : '创建行程失败') + '，请稍后重试');
     } finally {
       setSubmitting(false);
     }

@@ -9,13 +9,6 @@ interface ModalProps {
   closeOnOverlay?: boolean;
 }
 
-/**
- * 带动画的模态框组件
- * - 入场: backdrop fade + content scale
- * - 退出: content scale down + backdrop fade
- * - ESC 关闭 / 点击遮罩关闭
- * - 锁定 body 滚动
- */
 const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
@@ -27,28 +20,31 @@ const Modal: React.FC<ModalProps> = ({
   const [visible, setVisible] = useState(isOpen);
   const [animating, setAnimating] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const savedScrollY = useRef(0);
 
   useEffect(() => {
     if (isOpen) {
+      savedScrollY.current = window.scrollY;
       setVisible(true);
-      // 触发进入动画
-      requestAnimationFrame(() => {
-        setAnimating(true);
-      });
-      // 锁定 body 滚动
+      requestAnimationFrame(() => setAnimating(true));
+      document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
-      // 底部安全区域
       document.body.style.position = 'fixed';
+      document.body.style.top = `-${savedScrollY.current}px`;
       document.body.style.width = '100%';
     } else if (visible) {
-      // 触发退出动画
       setAnimating(false);
+      // 立即恢复 body 样式
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      // 恢复滚动位置
+      window.scrollTo(0, savedScrollY.current);
+      // 等动画完成后隐藏
       setTimeout(() => {
         setVisible(false);
-        // 恢复 body 滚动
-        document.body.style.overflow = '';
-        document.body.style.position = '';
-        document.body.style.width = '';
       }, 300);
     }
   }, [isOpen, visible]);
@@ -62,6 +58,17 @@ const Modal: React.FC<ModalProps> = ({
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [isOpen, onClose]);
+
+  // Cleanup
+  useEffect(() => {
+    return () => {
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, []);
 
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (closeOnOverlay && e.target === overlayRef.current) {
@@ -81,7 +88,7 @@ const Modal: React.FC<ModalProps> = ({
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center safe-bottom"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
       style={{
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
         backdropFilter: 'blur(4px)',
@@ -93,10 +100,11 @@ const Modal: React.FC<ModalProps> = ({
       aria-modal="true"
     >
       <div
-        className={`bg-white rounded-2xl shadow-2xl w-full ${sizeClasses[size]} ${className} safe-bottom`}
+        className={`bg-white rounded-2xl shadow-2xl w-full ${sizeClasses[size]} ${className}`}
         style={{
           maxHeight: size === 'full' ? '100vh' : '85vh',
           overflowY: 'auto',
+          WebkitOverflowScrolling: 'touch',
           animation: animating
             ? 'scaleIn 0.3s ease-out, slideUp 0.3s ease-out'
             : 'scaleIn 0.2s ease-out reverse, slideUp 0.2s ease-out reverse',

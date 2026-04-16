@@ -23,6 +23,12 @@ export async function fetchItineraries(): Promise<Itinerary[]> {
   return res.data.data;
 }
 
+/** 更新行程 */
+export async function updateItinerary(id: string, data: Partial<CreateItineraryRequest>): Promise<Itinerary> {
+  const res = await apiClient.put<ApiResponse<Itinerary>>(`/itineraries/${id}`, data);
+  return res.data.data;
+}
+
 /** 删除行程 */
 export async function deleteItinerary(id: string): Promise<void> {
   await apiClient.delete<ApiResponse<void>>(`/itineraries/${id}`);

@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/*"],
-  "exclude": ["/assets/*.js", "/assets/*.css", "/assets/*.svg", "/assets/*.png", "/assets/*.json", "/*.svg", "/*.json"]
+  "include": ["/api/*"],
+  "exclude": ["/assets/*", "/vite.svg", "/china-full-map.json", "/china-map.json"]
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuthStore } from '../stores/authStore';
+import { useAuthStore } from '../store/authStore';
 
 interface HeaderProps {
   onNavigate?: (page: string) => void;
@@ -7,7 +7,8 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, isAuthenticated, logout } = useAuthStore();
+  const { user, logout } = useAuthStore();
+  const isAuthenticated = !!user;
 
   const navItems = [
     { id: 'home', label: '首页', icon: '🏠' },
@@ -67,9 +68,9 @@ const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
               /* Logged in - show user info */
               <div className="hidden sm:flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-medium text-sm">
-                  {user.username?.[0]?.toUpperCase() || 'U'}
+                  {user.name?.[0]?.toUpperCase() || 'U'}
                 </div>
-                <span className="text-sm font-medium text-stone-700">{user.username}</span>
+                <span className="text-sm font-medium text-stone-700">{user.name}</span>
                 <button
                   onClick={handleLogout}
                   className="px-3 py-1.5 text-sm text-stone-500 hover:text-red-500 transition-colors"
@@ -138,10 +139,10 @@ const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
               <>
                 <div className="flex items-center gap-3 px-4 py-3">
                   <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-medium text-lg">
-                    {user.username?.[0]?.toUpperCase() || 'U'}
+                    {user.name?.[0]?.toUpperCase() || 'U'}
                   </div>
                   <div>
-                    <p className="font-medium text-stone-800">{user.username}</p>
+                    <p className="font-medium text-stone-800">{user.name}</p>
                     <p className="text-xs text-stone-500">{user.email}</p>
                   </div>
                 </div>

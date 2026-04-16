@@ -13,6 +13,9 @@ import RegisterPage from './pages/RegisterPage';
 import FavoritesPage from './pages/FavoritesPage';
 import ItineraryEditorPage from './pages/ItineraryEditorPage';
 import ItineraryListPage from './pages/ItineraryListPage';
+import MapPage from './pages/MapPage';
+import SearchPage from './pages/SearchPage';
+import DetailPage from './pages/DetailPage';
 import { SkeletonFilter, SkeletonMap, SkeletonGrid } from './components/Skeleton';
 import { CityData, cityData } from './data/cityData';
 
@@ -26,7 +29,7 @@ import { useHeatStore } from './store/heatStore';
 import { useAuthStore } from './store/authStore';
 
 /** 城市数据类型兼容：API City ↔ 本地 CityData */
-type AppCity = CityData;
+type AppCity = CityData & { country?: string };
 
 // App component - Cold Travel Platform v2.2 (Mobile UX + Animations)
 function App() {
@@ -104,6 +107,42 @@ function App() {
     );
   }
 
+  // 如果是地图探索页面，单独渲染
+  if (currentPage === 'map') {
+    return (
+      <div className={`min-h-screen bg-gray-50 ${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
+        <MapPage
+          onNavigate={(page) => navigateTo(page)}
+        />
+      </div>
+    );
+  }
+
+  // 如果是搜索页面，单独渲染
+  if (currentPage === 'search') {
+    return (
+      <div className={`${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
+        <SearchPage
+          onNavigate={(page) => navigateTo(page)}
+          onCityClick={(city) => {
+            window.location.hash = `detail/${city.id}`;
+          }}
+        />
+      </div>
+    );
+  }
+
+  // 如果是城市详情页面（格式：detail/cityId），单独渲染
+  if (currentPage.startsWith('detail/')) {
+    return (
+      <div className={`${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
+        <DetailPage
+          onNavigate={(page) => navigateTo(page)}
+        />
+      </div>
+    );
+  }
+
   // 如果是行程创建页面，单独渲染
   if (currentPage === 'itinerary-create') {
     return (
@@ -155,21 +194,41 @@ function App() {
   // 将 API City 类型映射为本地 CityData 类型
   const effectiveCities: AppCity[] = useMemo(() => {
     if (apiCities.length > 0) {
-      return apiCities.map((c) => ({
-        id: c.id,
-        name: c.name,
-        province: c.province,
-        heatLevel: c.heatLevel as 1 | 2 | 3 | 4 | 5,
-        description: c.description,
-        coordinates: [c.lng, c.lat] as [number, number],
-        tags: c.tags,
-        bestSeason: c.bestSeason,
-        avgCost: c.avgCost,
-        imageUrl: c.imageUrl,
-        reason: c.reason,
-      }));
+      return apiCities.map((c: any) => {
+        // best_season 可能是 JSON { months: [3,4], reason: '...' } 或字符串
+        let bestSeason = '';
+        if (typeof c.best_season === 'string') {
+          bestSeason = c.best_season;
+        } else if (c.best_season?.months) {
+          const m = c.best_season.months;
+          bestSeason = m.length === 12 ? '全年' : `${Math.min(...m)}-${Math.max(...m)} 月`;
+        }
+
+        // heat_score (0-100) → heatLevel (1-5)
+        const rawScore = c.heat_score ?? 0;
+        const heatLevel = rawScore === 0 ? 3 : Math.min(5, Math.max(1, Math.round(rawScore / 20))) as 1 | 2 | 3 | 4 | 5;
+
+        return {
+          id: c.id,
+          name: c.name_cn || c.name || '',
+          province: c.province || '',
+          country: c.country || '中国',
+          heatLevel,
+          description: c.description || '',
+          coordinates: [c.longitude ?? 0, c.latitude ?? 0] as [number, number],
+          tags: c.tags || [],
+          bestSeason,
+          avgCost: c.avgCost,
+          imageUrl: c.image_url || c.imageUrl,
+          reason: c.reason,
+          // 真实价格数据
+          avg_hotel_price: c.avg_hotel_price ?? null,
+          avg_flight_price: c.avg_flight_price ?? null,
+          cold_score: c.cold_score ?? null,
+        };
+      });
     }
-    return cityData; // 回退到本地数据
+    return cityData.map(c => ({ ...c, country: '中国' })); // 回退到本地数据
   }, [apiCities]);
 
   const [loadTimeout, setLoadTimeout] = useState(false);
@@ -186,12 +245,12 @@ function App() {
     // 超时保护：3秒后如果还在 loading，强制停止（API 不可用时回退本地数据）
     const timeout = setTimeout(() => {
       if (citiesLoading) {
-        useCityStore.getState().loadCities({ sortBy: 'heat-desc', limit: 100 }).catch(() => {});
+        useCityStore.getState().loadCities({ sortBy: 'heat-asc', limit: 100 }).catch(() => {});
       }
     }, 3000);
 
-    // 加载城市列表（初始请求，无筛选）
-    loadCities({ sortBy: 'heat-desc', limit: 100 }).catch(() => {
+    // 加载城市列表（初始请求：冷门优先）
+    loadCities({ sortBy: 'heat-asc', limit: 100 }).catch(() => {
       // API 不可用时静默回退到本地数据
     });
     // 预加载收藏和热度数据
@@ -203,16 +262,10 @@ function App() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // --- 辅助函数 ---
+  // 当前仅支持五一数据，其他节假日数据持续积累中
   const getHolidayMonths = (holiday: string): number[] => {
     switch (holiday) {
-      case '🧧 春节 (1-2 月)': return [1, 2];
-      case '🌸 清明 (4 月)': return [4];
-      case '💼 五一 (5 月)': return [5];
-      case '🐲 端午 (6 月)': return [6];
-      case '☀️ 暑假 (7-8 月)': return [7, 8];
-      case '🥮 中秋 (9 月)': return [9];
-      case '🇨🇳 国庆 (10 月)': return [10];
-      case '❄️ 寒假 (1-2 月)': return [1, 2];
+      case '💼 五一 2026 (5 月)': return [5];
       default: return [];
     }
   };
@@ -283,18 +336,45 @@ function App() {
       }
     }
 
+    // 🇨🇳 中国城市永远排在最前面
+    result.sort((a, b) => {
+      const aChina = a.country === '中国' ? 0 : 1;
+      const bChina = b.country === '中国' ? 0 : 1;
+      return aChina - bChina;
+    });
+
     switch (sortBy) {
       case 'heat-desc':
-        result.sort((a, b) => b.heatLevel - a.heatLevel);
+        result.sort((a, b) => {
+          const aChina = a.country === '中国' ? 0 : 1;
+          const bChina = b.country === '中国' ? 0 : 1;
+          if (aChina !== bChina) return aChina - bChina;
+          return b.heatLevel - a.heatLevel;
+        });
         break;
       case 'heat-asc':
-        result.sort((a, b) => a.heatLevel - b.heatLevel);
+        result.sort((a, b) => {
+          const aChina = a.country === '中国' ? 0 : 1;
+          const bChina = b.country === '中国' ? 0 : 1;
+          if (aChina !== bChina) return aChina - bChina;
+          return a.heatLevel - b.heatLevel;
+        });
         break;
       case 'name-asc':
-        result.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+        result.sort((a, b) => {
+          const aChina = a.country === '中国' ? 0 : 1;
+          const bChina = b.country === '中国' ? 0 : 1;
+          if (aChina !== bChina) return aChina - bChina;
+          return a.name.localeCompare(b.name, 'zh-CN');
+        });
         break;
       case 'name-desc':
-        result.sort((a, b) => b.name.localeCompare(a.name, 'zh-CN'));
+        result.sort((a, b) => {
+          const aChina = a.country === '中国' ? 0 : 1;
+          const bChina = b.country === '中国' ? 0 : 1;
+          if (aChina !== bChina) return aChina - bChina;
+          return b.name.localeCompare(a.name, 'zh-CN');
+        });
         break;
     }
 
@@ -335,10 +415,7 @@ function App() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         break;
       case 'map':
-        navigateTo('home');
-        setTimeout(() => {
-          document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
+        navigateTo('map');
         break;
       case 'search':
         navigateTo('home');

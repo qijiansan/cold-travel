@@ -1,0 +1,13 @@
+{
+  "name": "travel-price-crawler",
+  "version": "1.0.0",
+  "description": "从去哪儿网爬取机票和酒店价格",
+  "type": "module",
+  "scripts": {
+    "crawl": "node crawl-prices.mjs",
+    "test": "node test-crawler.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.40.0"
+  }
+}

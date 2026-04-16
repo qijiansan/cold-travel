@@ -1,0 +1,30 @@
+{
+  "name": "cold-travel-data-collector",
+  "version": "1.0.0",
+  "description": "Cold Travel 城市数据采集器 - 从多个 API 采集真实城市数据",
+  "main": "collect.ts",
+  "scripts": {
+    "collect": "ts-node collect.ts",
+    "build": "tsc",
+    "start": "node dist/collect.js"
+  },
+  "keywords": [
+    "travel",
+    "data-collector",
+    "cities",
+    "api"
+  ],
+  "author": "大山老师团队",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.1"
+  }
+}

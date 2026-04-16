@@ -8,6 +8,7 @@ import {
   fetchItinerary,
   fetchItineraries,
   deleteItinerary,
+  updateItinerary,
 } from '../api/itinerary';
 import type { Itinerary, CreateItineraryRequest } from '../types';
 
@@ -24,6 +25,7 @@ interface ItineraryState {
   loadItineraries: () => Promise<void>;
   loadItinerary: (id: string) => Promise<void>;
   createItinerary: (data: CreateItineraryRequest) => Promise<void>;
+  updateItinerary: (id: string, data: Partial<CreateItineraryRequest>) => Promise<void>;
   deleteItinerary: (id: string) => Promise<void>;
   setCurrentItinerary: (itinerary: Itinerary | null) => void;
   clearError: () => void;
@@ -66,6 +68,20 @@ export const useItineraryStore = create<ItineraryState>((set, get) => ({
       }));
     } catch (err: any) {
       set({ error: err.message || '创建行程失败', loading: false });
+    }
+  },
+
+  updateItinerary: async (id: string, data: Partial<CreateItineraryRequest>) => {
+    set({ loading: true, error: null });
+    try {
+      const updated = await updateItinerary(id, data);
+      set((state) => ({
+        itineraries: state.itineraries.map((i) => (i.id === id ? updated : i)),
+        currentItinerary: updated,
+        loading: false,
+      }));
+    } catch (err: any) {
+      set({ error: err.message || '更新行程失败', loading: false });
     }
   },
 

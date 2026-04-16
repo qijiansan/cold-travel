@@ -134,6 +134,28 @@ const CityDetailModal: React.FC<CityDetailModalProps> = ({ city, onClose }) => {
               <div className="text-stone-800 text-sm sm:text-base">¥{city.avgCost}/人</div>
             </div>
           )}
+          {(city as any).avg_hotel_price && (
+            <div className="bg-emerald-50 rounded-lg p-3 sm:p-4">
+              <div className="text-emerald-600 font-semibold mb-1 text-sm">🏨 酒店均价</div>
+              <div className="text-stone-800 text-sm sm:text-base">¥{(city as any).avg_hotel_price}/晚</div>
+            </div>
+          )}
+          {(city as any).avg_flight_price && (
+            <div className="bg-blue-50 rounded-lg p-3 sm:p-4">
+              <div className="text-blue-600 font-semibold mb-1 text-sm">✈️ 机票价格</div>
+              <div className="text-stone-800 text-sm sm:text-base">¥{(city as any).avg_flight_price} 起</div>
+            </div>
+          )}
+        </div>
+
+        {/* 数据源提示 */}
+        <div className="mb-5 sm:mb-6 p-3 bg-amber-50 rounded-lg border border-amber-200">
+          <p className="text-xs text-amber-700 font-medium">
+            💡 数据说明
+          </p>
+          <p className="text-xs text-amber-600 mt-1">
+            当前价格数据基于 2026 年五一假期，更多节假日数据持续积累中...
+          </p>
         </div>
 
         {/* 标签 */}
@@ -165,6 +187,7 @@ const CityDetailModal: React.FC<CityDetailModalProps> = ({ city, onClose }) => {
                    city.reason.hotelPrice === 'medium' ? '中' : '高'}
                 </span>
               </div>
+              {/* TODO: 机票数据接入后恢复显示
               <div className="flex items-center gap-2">
                 <span className="text-stone-400">机票价格:</span>
                 <span className={`${
@@ -175,6 +198,7 @@ const CityDetailModal: React.FC<CityDetailModalProps> = ({ city, onClose }) => {
                    city.reason.flightPrice === 'medium' ? '中' : '高'}
                 </span>
               </div>
+              */}
               <div className="flex items-center gap-2">
                 <span className="text-stone-400">拥挤程度:</span>
                 <span className={`${
@@ -248,8 +272,8 @@ const CityDetailModal: React.FC<CityDetailModalProps> = ({ city, onClose }) => {
           <button 
             className="flex-1 py-3 border-2 border-emerald-500 text-emerald-600 rounded-xl font-medium hover:bg-emerald-50 transition-all touch-target"
             onClick={() => {
-              // TODO: 打开行程创建页面
-              alert('行程规划功能开发中...');
+              // 跳转到行程创建页面，预填当前城市
+              window.location.hash = `itinerary-create?city=${city.id}`;
             }}
           >
             🗓️ 规划行程

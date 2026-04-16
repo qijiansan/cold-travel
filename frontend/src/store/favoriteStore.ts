@@ -33,10 +33,13 @@ export const useFavoriteStore = create<FavoriteState>((set, get) => ({
     set({ loading: true, error: null });
     try {
       const favorites = await fetchFavorites();
-      const cityIds = new Set(favorites.map((f) => f.cityId));
-      set({ favorites, favoriteCityIds: cityIds, loading: false });
+      // 确保 favorites 是有效数组
+      const validFavorites = Array.isArray(favorites) ? favorites : [];
+      const cityIds = new Set(validFavorites.map((f) => f.cityId));
+      set({ favorites: validFavorites, favoriteCityIds: cityIds, loading: false });
     } catch (err: any) {
-      set({ error: err.message || '加载收藏列表失败', loading: false });
+      // 401 等错误，保持空状态
+      set({ favorites: [], favoriteCityIds: new Set(), loading: false });
     }
   },
 
