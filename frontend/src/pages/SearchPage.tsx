@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import SEO from '../components/SEO';
 import { CityData, cityData, heatLevelColors, heatLevelLabels } from '../data/cityData';
 
 // 获取所有省份列表
@@ -190,7 +191,15 @@ const SearchPage: React.FC<{ onNavigate?: (page: string) => void; onCityClick?: 
   ];
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <>
+      <SEO
+        title="搜索目的地"
+        description="搜索中国各地小众旅行目的地，按省份、热度、标签、价格等多维度筛选，找到最适合你的冷门旅行地"
+        keywords="旅行搜索，目的地筛选，小众景点，冷门旅行地，旅行攻略"
+        canonical="https://travel.3tree.top/#/search"
+      />
+      
+      <div className="min-h-screen bg-stone-50">
       {/* 顶部搜索栏 */}
       <div className="sticky top-14 sm:top-16 z-40 bg-white border-b border-stone-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
@@ -525,6 +534,7 @@ const SearchPage: React.FC<{ onNavigate?: (page: string) => void; onCityClick?: 
         </div>
       </div>
     </div>
+    </>
   );
 };
 

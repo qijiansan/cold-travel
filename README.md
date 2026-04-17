@@ -18,6 +18,9 @@
 - 🏨 **酒店价格** — 节假日 vs 非节假日价格对比，溢价率分析
 - ❄️ **Cold Score** — 冷门指数评分，帮你找到最冷门的目的地
 - 🔐 **用户系统** — 注册/登录/JWT 认证
+- 📱 **PWA 支持** — 离线访问、添加到主屏幕、自动更新
+- 🔍 **SEO 优化** — 结构化数据、Open Graph 分享、动态 Meta 标签
+- 📲 **移动端优化** — 触摸友好、响应式设计、iOS 安全区域适配
 
 ---
 
@@ -124,10 +127,29 @@ npm run build     # 构建生产版本
 
 ### 部署
 
+#### 方法 1: 使用部署脚本（推荐）
 ```bash
+cd ~/cold-travel
+./scripts/deploy.sh deploy
+```
+
+#### 方法 2: 手动部署
+```bash
+cd ~/cold-travel/frontend
+
+# 构建
+npm run build
+
 # 部署到 Cloudflare Pages
 wrangler pages deploy dist --project-name=cold-travel-prod --commit-dirty=true
 ```
+
+#### 部署验证
+- 访问：https://travel.3tree.top
+- 检查 Service Worker：DevTools → Application → Service Workers
+- 性能测试：DevTools → Lighthouse
+
+📄 **详细部署指南**: [CF Pages 部署指南](docs/CF_PAGES_DEPLOYMENT.md) | [部署检查清单](docs/DEPLOYMENT_CHECKLIST.md)
 
 ---
 
@@ -176,7 +198,30 @@ wrangler pages deploy dist --project-name=cold-travel-prod --commit-dirty=true
 
 - [x] **阶段一：后端基础** — D1 数据库、21 个 API 端点、224 个城市数据
 - [x] **阶段二：前端功能** — 注册/收藏/行程/地图/搜索/详情页
-- [ ] **阶段三：数据与体验** — 动画优化、SEO、PWA、移动端打磨
+- [x] **阶段三：数据与体验** — PWA、SEO、移动端优化 ✅ (2026-04-16)
+- [ ] **阶段四：功能扩展** — 更多城市数据、实时价格、社交分享
+
+### 最新优化 (v1.1.0 - 2026-04-16)
+
+**PWA 支持**
+- ✅ Service Worker 离线缓存
+- ✅ 一键安装到主屏幕
+- ✅ 自动更新机制
+- ✅ 运行时缓存策略
+
+**SEO 优化**
+- ✅ 动态 Meta 标签管理
+- ✅ JSON-LD 结构化数据
+- ✅ Open Graph / Twitter Card
+- ✅ Canonical URL
+
+**移动端优化**
+- ✅ 触摸区域优化 (≥44px)
+- ✅ iOS 安全区域适配
+- ✅ 响应式设计增强
+- ✅ 防双击缩放
+
+📄 **详细文档**: [优化报告](docs/OPTIMIZATION_COMPLETE.md) | [验收测试](docs/ACCEPTANCE_TEST.md)
 
 ---
 

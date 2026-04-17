@@ -75,7 +75,7 @@ const Hero: React.FC<HeroProps> = ({ onSearch, onTagClick, selectedTag }) => {
           </form>
 
           {/* 热门标签 */}
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-6">
             {tags.map(tag => (
               <button
                 key={tag.id}
@@ -89,6 +89,18 @@ const Hero: React.FC<HeroProps> = ({ onSearch, onTagClick, selectedTag }) => {
                 {tag.emoji} {tag.label}
               </button>
             ))}
+          </div>
+
+          {/* 五一推荐入口 */}
+          <div className="mt-6">
+            <a
+              href="#mayday"
+              className="inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 text-sm sm:text-base"
+            >
+              <span className="text-xl">🎯</span>
+              <span>2026 五一冷门城市推荐</span>
+              <span className="text-xs sm:text-sm font-normal opacity-90">68 个城市数据分析 →</span>
+            </a>
           </div>
         </div>
 

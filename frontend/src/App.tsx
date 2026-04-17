@@ -7,6 +7,7 @@ import CityRanking from './components/CityRanking';
 import FilterPanel from './components/FilterPanel';
 import Footer from './components/Footer';
 import CityDetailModal from './components/CityDetailModal';
+import PWAInstallPrompt from './components/PWAInstallPrompt';
 import ItineraryPage from './pages/ItineraryPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -16,6 +17,7 @@ import ItineraryListPage from './pages/ItineraryListPage';
 import MapPage from './pages/MapPage';
 import SearchPage from './pages/SearchPage';
 import DetailPage from './pages/DetailPage';
+import MayDayPage from './pages/MayDayPage';
 import { SkeletonFilter, SkeletonMap, SkeletonGrid } from './components/Skeleton';
 import { CityData, cityData } from './data/cityData';
 
@@ -40,6 +42,9 @@ function App() {
   };
   const [currentPage, setCurrentPage] = useState<string>(getHashPage());
   const [pageTransition, setPageTransition] = useState(false);
+  
+  // --- PWA 安装提示 ---
+  const [showInstallPrompt, setShowInstallPrompt] = useState(false);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -163,6 +168,17 @@ function App() {
         />
         <ItineraryPage />
         <Footer onNavigate={(page) => navigateTo(page)} />
+      </div>
+    );
+  }
+
+  // 如果是五一推荐页面，单独渲染
+  if (currentPage === 'mayday') {
+    return (
+      <div className={`min-h-screen bg-gray-50 ${pageTransition ? 'opacity-0' : 'opacity-100'} transition-opacity duration-150`}>
+        <MayDayPage
+          onNavigate={(page) => navigateTo(page)}
+        />
       </div>
     );
   }
@@ -608,6 +624,11 @@ function App() {
 
       {/* City Detail Modal */}
       <CityDetailModal city={selectedCity} onClose={handleCloseModal} />
+      
+      {/* PWA Install Prompt */}
+      {showInstallPrompt && (
+        <PWAInstallPrompt onDismiss={() => setShowInstallPrompt(false)} />
+      )}
     </div>
   );
 }

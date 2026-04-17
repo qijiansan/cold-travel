@@ -1,5 +1,16 @@
 {
   "version": 1,
   "include": ["/api/*"],
-  "exclude": ["/assets/*", "/vite.svg", "/china-full-map.json", "/china-map.json"]
+  "exclude": [
+    "/assets/*",
+    "/vite.svg",
+    "/china-full-map.json",
+    "/china-map.json",
+    "/provinces.json",
+    "/icon-*.png",
+    "/apple-touch-icon.png",
+    "/manifest.json",
+    "/sw.js",
+    "/workbox-*.js"
+  ]
 }

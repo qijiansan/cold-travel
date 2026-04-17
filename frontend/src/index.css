@@ -795,3 +795,143 @@ body {
                 0 0 30px rgba(5, 150, 105, 0.2);
   }
 }
+
+/* ========== 移动端优化 ========== */
+
+/* 触摸目标优化 - 最小 44x44px */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 禁用双击缩放 */
+.no-double-tap {
+  touch-action: manipulation;
+}
+
+/* 移动端安全区域 */
+.safe-area {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 移动端底部导航 */
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-top: 1px solid var(--color-border);
+  padding: env(safe-area-inset-bottom);
+  z-index: 50;
+}
+
+/* 隐藏滚动条但保留功能 (移动端) */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 移动端文本优化 */
+@media (max-width: 768px) {
+  /* 防止文本选择干扰触摸 */
+  .no-select {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  
+  /* 更大的点击区域 */
+  button, a {
+    min-height: 44px;
+  }
+  
+  /* 优化字体大小 */
+  html {
+    font-size: 16px; /* 防止 iOS 缩放 */
+  }
+  
+  /* 禁用自动调整 */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* 下拉刷新优化 */
+.pull-to-refresh {
+  overscroll-behavior-y: contain;
+}
+
+/* 移动端卡片优化 */
+@media (max-width: 768px) {
+  .card-adventure {
+    border-radius: 12px;
+  }
+  
+  .card-adventure:hover {
+    transform: none; /* 移动端禁用 hover 效果 */
+  }
+}
+
+/* 底部安全区域填充 (iPhone) */
+.pb-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+}
+
+.mb-safe {
+  margin-bottom: env(safe-area-inset-bottom);
+}
+
+/* ========== PWA 动画 ========== */
+
+/* 上滑入场 */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+/* 淡入 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* 脉冲 */
+@keyframes pulse-subtle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 2s ease-in-out infinite;
+}
